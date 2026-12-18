@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="browsermode" content="application">
+<title>3D 8-Ball Pool — Full Rules & Multi-Phone Multiplayer</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0;overscroll-behavior:none;touch-action:manipulation}
+body{margin:0;padding:12px;background:radial-gradient(ellipse at 50% 15%,#25343a,#14191d 55%,#0b0e10);color:#f2f2f2;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none;-webkit-user-select:none;}
+.top-toolbar{width:100%;max-width:1200px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:7px 9px;margin:0 auto 9px;background:linear-gradient(110deg,#17232a,#202a31 55%,#182027);border:1px solid #3c515b;border-radius:10px;box-shadow:0 5px 18px #0008;-webkit-overflow-scrolling:touch;}
+.top-toolbar label{display:flex;align-items:center;gap:4px;color:#cbd5da;font-size:11px;flex:0 0 auto;}
+.top-toolbar select,.top-toolbar input:not([type=range]){background:#111b20;color:#f5f7f8;border:1px solid #50616a;border-radius:5px;padding:6px 7px;font-size:11px;max-width:105px;}
+.top-toolbar button{flex:0 0 auto;padding:7px 10px;font-size:11px;}
+.toolbar-clock{position:sticky;left:0;z-index:2;flex:0 0 auto;background:#071b20;color:#8fffd0;border:1px solid #287d68;border-radius:7px;padding:7px 10px;font-weight:800;font-variant-numeric:tabular-nums;}
+.room-badge{background:#102933;color:#8fffd0;border:1px solid #2c6878;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700;flex:0 0 auto;}
+button{background:#2ecc71;color:#111;border:0;border-radius:7px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:12px;transition:.2s;touch-action:manipulation;}
+button:hover:not(:disabled){background:#27ae60;transform:translateY(-1px)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+button.secondary{background:#3a3a3a;color:#fff}
+button.secondary:hover:not(:disabled){background:#4a4a4a}
+button.cam-active{background:#1f6feb;color:#fff;box-shadow:0 0 0 1px #58a6ff66;}
+button.cam-active:hover:not(:disabled){background:#388bfd}
+button.warn{background:#f39c12;color:#111}
+button.warn:hover:not(:disabled){background:#e67e22}
+.hud{width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;background:#222;border:1px solid #353535;border-radius:10px;padding:10px 14px;margin-bottom:10px;gap:10px;flex-wrap:wrap;}
+#playersContainer{display:flex;gap:8px;flex:1;flex-wrap:wrap;}
+.player-box{flex:1;min-width:110px;padding:8px 12px;border-radius:8px;background:#191919;border:2px solid transparent;transition:.2s;position:relative;}
+.player-box.active{border-color:#2ecc71;background:#1c2a21}
+.player-box.winner{border-color:#ffc107;background:#2a2410}
+.player-name{font-weight:700;font-size:14px}
+.player-group{font-size:12px;color:#bbb;margin-top:2px}
+.player-fouls{font-size:10px;color:#ff6b6b;margin-top:2px;font-weight:700}
+.status-box{flex:1.2;min-width:180px;text-align:center;font-size:13px;font-weight:600;color:#ffe082;}
+#shotClock{font-size:13px;font-weight:800;color:#8fffd0;font-variant-numeric:tabular-nums;padding:0 4px;}
+.cam-box{display:flex;flex-direction:column;gap:5px;background:#191919;border:1px solid #333;border-radius:8px;padding:8px 10px;}
+.cam-title{font-size:11px;font-weight:700;color:#cbd5da;}
+.cam-buttons{display:flex;gap:5px;flex-wrap:wrap;}
+.cam-buttons button{padding:6px 9px;font-size:11px;}
+.power-box{display:flex;flex-direction:column;gap:5px;min-width:125px;background:#191919;border:1px solid #333;border-radius:8px;padding:8px 10px;}
+.power-header{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#d9e4e8;}
+.power-track{width:100%;height:10px;border-radius:999px;background:#0d1317;border:1px solid #2e3d45;overflow:hidden;}
+#powerFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2ecc71,#f1c40f 60%,#e74c3c);transition:width .05s linear;}
+.spin-box{display:flex;align-items:center;gap:10px;background:#191919;border:1px solid #333;border-radius:8px;padding:6px 10px;}
+#tipPad{width:56px;height:56px;border-radius:50%;cursor:pointer;display:block;box-shadow:inset 0 0 8px #0007;touch-action:none;}
+.spin-meta{display:flex;flex-direction:column;gap:4px;min-width:108px}
+#spinLabel{font-size:11px;font-weight:700;color:#e0e0e0;line-height:1.25}
+.btn-row{display:flex;gap:6px}
+.pocket-tray{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#151f24;border:1px solid #334650;border-radius:10px;padding:8px 14px;margin-bottom:10px;}
+.tray-section{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tray-label{font-size:11px;font-weight:700;color:#9fb2bc;text-transform:uppercase;letter-spacing:.04em;min-width:54px;}
+.tray-balls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.tray-ball{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;background:#1d272c;color:#5c6f79;border:1px dashed #3a4c56;transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease;opacity:.35;}
+.tray-ball.pocketed{opacity:1;border:1.5px solid #ffffffaa;box-shadow:0 2px 8px #0009;transform:scale(1.04);}
+.tray-ball.stripe.pocketed{background:linear-gradient(to bottom,#f8f9fa 0 22%,var(--ball-color) 22% 78%,#f8f9fa 78% 100%);}
+.tray-ball.pocketed span{background:#fff;color:#111;width:13px;height:13px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;box-shadow:0 0 2px #0008;}
+#viewport{width:100%;max-width:1200px;height:620px;border-radius:14px;overflow:hidden;position:relative;isolation:isolate;touch-action:none;border:2px solid #64818a;box-shadow:0 0 0 1px #64818a,0 18px 45px #000b,0 0 35px #75d7d522;background:#0a0a0a;}
+.info{margin-top:10px;font-size:13px;color:#b8b8b8;text-align:center;max-width:1040px;}
+#historyPanel{width:100%;max-width:1200px;margin:-3px auto 9px;max-height:125px;overflow:auto;background:#111b20;border:1px solid #3c515b;border-radius:9px;padding:8px 10px;color:#d9e4e8;font-size:12px;-webkit-overflow-scrolling:touch;}
+#historyPanel[hidden]{display:none}
+.history-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+#historyEntries>div{padding:3px 0;border-bottom:1px solid #26343a;}
+#pauseCurtain{display:none;position:fixed;inset:0;z-index:900;background:#000b;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;pointer-events:none;}
+#winOverlay{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;justify-content:center;align-items:center;z-index:1000;color:#fff;text-align:center;}
+#winOverlay h1{font-size:2.5rem;margin-bottom:10px;color:#ffc107}
+#winOverlay p{font-size:1rem;margin-bottom:20px;color:#aaa}
+#winOverlay button{padding:14px 32px;font-size:1rem}
+
+/* Login & Multi-Phone Lobby */
+#loginOverlay{position:fixed;inset:0;z-index:1200;background:radial-gradient(ellipse at 50% 20%,#1e343c,#0b1013 72%);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#loginOverlay.hidden{display:none;}
+.lobby-card{width:100%;max-width:460px;background:#152026;border:1px solid #3e5865;border-radius:14px;padding:22px;box-shadow:0 22px 60px #000d;display:flex;flex-direction:column;gap:12px;}
+.lobby-card h2{margin:0;font-size:21px;color:#fff;}
+.lobby-card p{margin:0;font-size:12px;color:#b4c6cf;line-height:1.45;}
+.lobby-card label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#d8e5eb;font-weight:600;}
+.lobby-card input,.lobby-card select{background:#0e161a;color:#f5f8fa;border:1px solid #496370;border-radius:8px;padding:9px 11px;font-size:13px;touch-action:manipulation;}
+.lobby-row{display:flex;gap:8px;flex-wrap:wrap;}
+.lobby-row>*{flex:1;min-width:120px;}
+.lobby-status{font-size:12px;color:#8fffd0;min-height:18px;font-weight:600;}
+.lobby-players{background:#0e161a;border:1px solid #2b3e47;border-radius:9px;padding:10px;font-size:12px;color:#d0dee5;display:flex;flex-direction:column;gap:6px;}
+.lobby-slot{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;background:#162228;}
+.lobby-slot span.tag{font-size:10px;padding:2px 6px;border-radius:999px;background:#23444e;color:#9cf7dc;font-weight:700;}
+
+/* Payment panel */
+.payment-panel{background:#0d171c;border:1px solid #2ecc71;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.payment-panel h3{margin:0;color:#8fffd0}
+.payment-panel input{background:#111b20;color:white;border:1px solid #496370;border-radius:7px;padding:11px;width:100%}
+#accessStatus{color:#8fffd0;font-size:12px;min-height:18px}
+.payment-panel.free-mode{border-color:#58a6ff;background:#0a1620}
+.payment-panel.free-mode h3{color:#58a6ff}
+.free-note{font-size:12px;color:#9cf7dc;background:#102933;border:1px solid #2c6878;border-radius:7px;padding:8px 10px;line-height:1.4;}
+
+/* Landscape lock notice — shown only when phone is held in portrait */
+#rotateNotice{display:none;position:fixed;inset:0;z-index:2000;background:#0b1013;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;}
+#rotateNotice h2{margin:0;font-size:1.4rem;color:#8fffd0}
+#rotateNotice p{margin:0;font-size:.95rem;color:#cbd5da;max-width:320px;line-height:1.45}
+#rotateNotice .phone-icon{width:70px;height:120px;border:3px solid #8fffd0;border-radius:12px;position:relative;animation:rot 1.6s ease-in-out infinite;}
+@keyframes rot{0%,40%{transform:rotate(0deg)}60%,100%{transform:rotate(90deg)}}
+
+/* Phone landscape layout: compact everything, force table landscape */
+@media(max-width:1000px) and (orientation:landscape){
+  body{padding:5px;min-height:auto}
+  .top-toolbar{margin-bottom:5px;padding:5px 7px;gap:5px}
+  .top-toolbar label{font-size:10px}
+  .top-toolbar select,.top-toolbar input:not([type=range]){max-width:78px;padding:5px}
+  .top-toolbar button{padding:6px 8px}
+  .hud{padding:6px 8px;margin-bottom:6px;gap:6px}
+  .player-box{min-width:90px;padding:5px 8px}
+  .player-name{font-size:12px}
+  .status-box{font-size:11px;min-width:140px}
+  .cam-box,.power-box,.spin-box{padding:5px 7px}
+  .cam-buttons button{padding:5px 7px;font-size:10px}
+  .pocket-tray{padding:6px 10px;gap:6px;margin-bottom:6px}
+  .tray-ball{width:20px;height:20px;font-size:10px}
+  #viewport{height:calc(100vh - 260px);min-height:260px;max-height:520px;border-radius:10px}
+  .info{font-size:11px;margin-top:6px}
+  .name-setting{display:none!important}
+  #historyPanel{max-height:90px}
+}
+
+/* On a phone in landscape, the table fills the screen and all controls shrink */
+@media(max-height:520px) and (orientation:landscape){
+  body{padding:4px}
+  .top-toolbar{padding:4px 6px;margin-bottom:4px}
+  .hud{padding:5px 6px;margin-bottom:5px}
+  #viewport{height:calc(100vh - 230px);min-height:220px}
+  #tipPad{width:48px;height:48px}
+  .spin-meta{min-width:90px}
+  #spinLabel{font-size:10px}
+  .power-box{min-width:100px}
+  .cam-title{font-size:10px}
+}
+
+/* On a phone in portrait: show rotate notice, hide the game UI */
+@media(max-width:900px) and (orientation:portrait){
+  #rotateNotice{display:flex}
+  #loginOverlay{display:none!important}
+  .top-toolbar,.hud,.pocket-tray,#viewport,.info,#historyPanel,#winOverlay{display:none!important}
+}
+
+/* Small phones: hide camera title text */
+@media(max-width:700px){
+  .cam-title{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div id="rotateNotice" aria-live="polite">
+  <div class="phone-icon"></div>
+  <h2>Rotate Your Phone</h2>
+  <p>This pool game is played in landscape so the table fills the screen properly. Turn your phone sideways to continue.</p>
+</div>
+
+<div id="loginOverlay">
+  <div class="lobby-card">
+    <h2>3D 8-Ball Pool — Player Login</h2>
+    <p>Enter your name to play. Host a room on one phone for up to 5 players and share the room code with friends on other phones, or play locally / vs AI.</p>
+
+    <label>Your Player Name
+      <input id="loginNameInput" type="text" maxlength="18" placeholder="Enter your name (e.g. Alex)" autocomplete="nickname" />
+    </label>
+
+    <div class="payment-panel" id="paymentPanel">
+      <h3>DENIO TECHNOLOGIES</h3>
+      <strong id="paymentPriceLine">One-Time Game Access: KSh 10</strong>
+      <p id="paymentDesc">Pay once to unlock game access for the account linked to your M-Pesa number. Room charges, if enabled, are separate.</p>
+      <label id="phoneLabel">M-Pesa Phone Number
+        <input id="accessPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXX" maxlength="13" autocomplete="tel" />
+      </label>
+      <button id="accessPayBtn" type="button">CHECK ACCESS / PAY KSh 10</button>
+      <div id="accessStatus" aria-live="polite">Game access must be confirmed before playing.</div>
+    </div>
+
+    <div class="lobby-row">
+      <label>Total Players (1–5)
+        <select id="lobbyPlayerMode">
+          <option value="1">1 vs AI (FREE)</option>
+          <option value="2" selected>2 Players (KSh 10)</option>
+          <option value="3">3 Players (KSh 10)</option>
+          <option value="4">4 Players (KSh 10)</option>
+          <option value="5">5 Players (KSh 10)</option>
+        </select>
+      </label>
+      <label>Room Code
+        <input id="lobbyRoomInput" type="text" maxlength="10" placeholder="Auto or e.g. POOL88" style="text-transform:uppercase" />
+      </label>
+    </div>
+
+    <div class="lobby-row">
+      <button id="hostRoomBtn" type="button">Host Multi-Phone Room</button>
+      <button id="joinRoomBtn" type="button" class="secondary">Join Room</button>
+    </div>
+
+    <button id="playLocalBtn" type="button" class="secondary">Play on This Device (Pass &amp; Play / AI)</button>
+
+    <div class="lobby-status" id="lobbyStatus"></div>
+    <div class="lobby-players" id="lobbyRoster">Seats 1–5 will appear here once hosting or joining a room.</div>
+
+    <button id="launchMatchBtn" type="button" style="display:none">Start Match for All Connected Phones</button>
+  </div>
+</div>
+
+<div class="top-toolbar" id="topToolbar">
+  <span class="toolbar-clock" id="toolbarClock">00:00</span>
+  <button id="openLobbyBtn" class="secondary" title="Change player name or room">Login / Room</button>
+  <span class="room-badge" id="roomBadge">Mode: Local</span>
+  <label>Players
+    <select id="playerCountSelect">
+      <option value="1">1 vs AI</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+    </select>
+  </label>
+  <label>AI
+    <select id="aiDiffSelect">
+      <option value="easy">Easy</option>
+      <option value="normal" selected>Normal</option>
+      <option value="hard">Hard</option>
+    </select>
+  </label>
+  <label class="name-setting">P1<input id="pname1" value="Player 1" maxlength="18"></label>
+  <label class="name-setting">P2<input id="pname2" value="Player 2" maxlength="18"></label>
+  <label class="name-setting">P3<input id="pname3" value="Player 3" maxlength="18"></label>
+  <label class="name-setting">P4<input id="pname4" value="Player 4" maxlength="18"></label>
+  <label class="name-setting">P5<input id="pname5" value="Player 5" maxlength="18"></label>
+  <button id="newGameBtn" class="secondary">New Game</button>
+  <button id="undoBtn" class="secondary" title="Undo last shot (Ctrl+Z)" disabled>Undo Shot</button>
+  <button id="safetyBtn" class="warn" title="Declare safety — pass turn after a legal shot">Play Safety</button>
+  <button id="pauseBtn">Pause</button>
+  <button id="saveBtn">Save</button>
+  <button id="loadBtn">Load</button>
+  <button id="historyBtn" aria-expanded="false">History</button>
+  <label>Vol<input id="volumeControl" type="range" min="0" max="100" value="35"></label>
+  <label>Shot clock
+    <select id="timerSelect">
+      <option value="0">Off</option>
+      <option value="30">30 s</option>
+      <option value="45">45 s</option>
+    </select>
+  </label>
+</div>
+
+<div id="historyPanel" aria-live="polite" hidden>
+  <div class="history-heading">
+    <strong>Shot history</strong>
+    <button id="clearHistoryBtn" class="secondary">Clear</button>
+  </div>
+  <div id="historyEntries">No shots yet.</div>
+</div>
+
+<div id="pauseCurtain">PAUSED</div>
+
+<div class="hud">
+  <div id="playersContainer"></div>
+  <div id="statusBox" class="status-box">Player 1's turn — Break or shoot</div>
+  <strong id="shotClock"></strong>
+  <div class="cam-box">
+    <div class="cam-title">3D Camera Angles (1 / 2 / 3)</div>
+    <div class="cam-buttons">
+      <button id="camCornerBtn" class="cam-active" title="Corner view (Key 1)">Corner</button>
+      <button id="camBreakBtn" class="secondary" title="Break view (Key 2)">Break</button>
+      <button id="camSideBtn" class="secondary" title="Side view (Key 3)">Side</button>
+    </div>
+  </div>
+  <div class="power-box">
+    <div class="power-header"><span>Shot Power</span><span id="powerValue">0%</span></div>
+    <div class="power-track"><div id="powerFill"></div></div>
+  </div>
+  <div class="spin-box">
+    <canvas id="tipPad" width="56" height="56"></canvas>
+    <div class="spin-meta">
+      <div id="spinLabel">Tip: Center<br>Spin: None</div>
+      <div class="btn-row">
+        <button id="centerTipBtn" class="secondary">Center Tip</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pocket-tray" id="pocketTray" aria-label="Pocketed balls tray">
+  <div class="tray-section"><span class="tray-label">Solids</span><div class="tray-balls" id="solidsTray"></div></div>
+  <div class="tray-section"><span class="tray-label">8-Ball</span><div class="tray-balls" id="eightTray"></div></div>
+  <div class="tray-section"><span class="tray-label">Stripes</span><div class="tray-balls" id="stripesTray"></div></div>
+</div>
+
+<div id="viewport"></div>
+
+<div id="hintText" class="info">
+  Drag from the cue ball backwards to aim and shoot.
+  After clearing your group, click a pocket to call it before shooting at the 8-ball.
+  Press "Play Safety" to pass the turn after a legal shot.
+  Right-drag to orbit, scroll to zoom, or press 1 / 2 / 3 for camera views.
+</div>
+
+<div id="winOverlay">
+  <h1 id="winTitle">Player 1 Wins!</h1>
+  <p id="winSubtitle">Great game!</p>
+  <button id="playAgainBtn">Play Again</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://esm.sh/three@0.170.0",
+    "three/addons/":"https://esm.sh/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   Orientation lock (phones only).
+   - Portrait on a phone  → show "Rotate your phone" notice.
+   - Landscape on a phone → game runs, table fills the screen.
+   - Desktop / tablet     → never locked, always plays.
+   ============================================================ */
+const rotateNotice = document.getElementById('rotateNotice');
+function isPhonePortrait(){
+  const w = window.innerWidth, h = window.innerHeight;
+  return h > w && Math.min(w, h) <= 900;
+}
+function applyOrientationGuard(){
+  if(isPhonePortrait()) {
+    document.body.classList.add('phone-portrait');
+    rotateNotice.style.display = 'flex';
+  } else {
+    document.body.classList.remove('phone-portrait');
+    rotateNotice.style.display = 'none';
+  }
+}
+applyOrientationGuard();
+window.addEventListener('resize', applyOrientationGuard);
+window.addEventListener('orientationchange', () => setTimeout(applyOrientationGuard, 150));
+/* Try to lock orientation to landscape when the user first touches the game */
+async function tryLockLandscape(){
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch(e) { /* Not supported or not allowed — the rotate notice handles it */ }
+}
+document.addEventListener('pointerdown', tryLockLandscape, { once:true });
+document.addEventListener('touchstart', tryLockLandscape, { once:true });
+
+/* DOM */
+const $=id=>document.getElementById(id);
+const playersContainer=$('playersContainer'),statusBox=$('statusBox'),hintText=$('hintText'),undoBtn=$('undoBtn'),safetyBtn=$('safetyBtn');
+const solidsTray=$('solidsTray'),eightTray=$('eightTray'),stripesTray=$('stripesTray');
+const camCornerBtn=$('camCornerBtn'),camBreakBtn=$('camBreakBtn'),camSideBtn=$('camSideBtn');
+const powerFill=$('powerFill'),powerValue=$('powerValue'),tipPad=$('tipPad'),tipCtx=tipPad.getContext('2d'),spinLabel=$('spinLabel'),centerTipBtn=$('centerTipBtn');
+const container=$('viewport'),playerCountSelect=$('playerCountSelect'),aiDiffSelect=$('aiDiffSelect');
+const winOverlay=$('winOverlay'),winTitle=$('winTitle'),winSubtitle=$('winSubtitle'),playAgainBtn=$('playAgainBtn');
+const pauseBtn=$('pauseBtn'),pauseCurtain=$('pauseCurtain'),matchInfo=$('toolbarClock');
+const historyPanel=$('historyPanel'),historyEntries=$('historyEntries'),volumeControl=$('volumeControl');
+const timerSelect=$('timerSelect'),shotClockEl=$('shotClock');
+const loginOverlay=$('loginOverlay'),loginNameInput=$('loginNameInput'),lobbyPlayerMode=$('lobbyPlayerMode');
+const lobbyRoomInput=$('lobbyRoomInput'),hostRoomBtn=$('hostRoomBtn'),joinRoomBtn=$('joinRoomBtn');
+const playLocalBtn=$('playLocalBtn'),lobbyStatus=$('lobbyStatus'),lobbyRoster=$('lobbyRoster');
+const launchMatchBtn=$('launchMatchBtn'),openLobbyBtn=$('openLobbyBtn'),roomBadge=$('roomBadge');
+const paymentPanel=$('paymentPanel'),paymentPriceLine=$('paymentPriceLine'),paymentDesc=$('paymentDesc'),phoneLabel=$('phoneLabel');
+
+const MAX_SEATS = 5;
+
+/* Audio */
+let audioCtx=null,masterGain=null,volume=.35;
+function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=volume;masterGain.connect(audioCtx.destination);}catch(e){}}if(audioCtx?.state==='suspended')audioCtx.resume();}
+function playTone(freq,duration,type='sine',vol=.1){if(!audioCtx||!masterGain||enhanced.paused)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(vol,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioCtx.currentTime+duration);}
+const sfxCueHit=p=>{playTone(220+p*20,.08,'triangle',.15);playTone(120,.12,'sine',.08);};
+const sfxRailHit=s=>playTone(90+Math.min(s*5,120),.06,'square',.06);
+function sfxPocket(){
+  if(!audioCtx||!masterGain)return;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(520,audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(110,audioCtx.currentTime+.32);
+  gain.gain.setValueAtTime(.22,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.34);
+  osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioCtx.currentTime+.36);
+  const thud=audioCtx.createOscillator(),tg=audioCtx.createGain();
+  thud.type='square';thud.frequency.setValueAtTime(70,audioCtx.currentTime+.28);
+  thud.frequency.exponentialRampToValueAtTime(40,audioCtx.currentTime+.55);
+  tg.gain.setValueAtTime(.18,audioCtx.currentTime+.28);
+  tg.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.6);
+  thud.connect(tg);tg.connect(masterGain);thud.start(audioCtx.currentTime+.28);thud.stop(audioCtx.currentTime+.62);
+}
+const sfxFoul=()=>{playTone(160,.2,'sawtooth',.1);setTimeout(()=>playTone(120,.3,'sawtooth',.1),120);};
+const sfxWin=()=>{playTone(523,.15,'triangle',.15);setTimeout(()=>playTone(659,.15,'triangle',.15),150);setTimeout(()=>playTone(784,.3,'triangle',.18),300);};
+const sfxLose=()=>{playTone(392,.2,'sine',.15);setTimeout(()=>playTone(330,.2,'sine',.15),200);setTimeout(()=>playTone(262,.4,'sine',.15),400);};
+
+/* Constants */
+const TABLE_W=800,TABLE_H=400,WORLD_SCALE=.01;
+const W_WORLD=TABLE_W*WORLD_SCALE,H_WORLD=TABLE_H*WORLD_SCALE;
+const FRICTION=.988,RESTITUTION=.92,BALL_RADIUS=12,POCKET_RADIUS=22,MAX_POWER=22,POWER_SCALE=.12,SUB=4;
+const POCKETS=[{x:0,y:0},{x:TABLE_W/2,y:0},{x:TABLE_W,y:0},{x:0,y:TABLE_H},{x:TABLE_W/2,y:TABLE_H},{x:TABLE_W,y:TABLE_H}];
+const POCKET_NAMES=['Top-Left','Top-Middle','Top-Right','Bottom-Left','Bottom-Middle','Bottom-Right'];
+const BALL_SPECS=[
+  {num:1,color:'#f1c40f',type:'solid'},{num:2,color:'#2980b9',type:'solid'},{num:3,color:'#e74c3c',type:'solid'},
+  {num:4,color:'#8e44ad',type:'solid'},{num:5,color:'#e67e22',type:'solid'},{num:6,color:'#27ae60',type:'solid'},
+  {num:7,color:'#7f1d1d',type:'solid'},{num:8,color:'#141414',type:'eight'},
+  {num:9,color:'#f1c40f',type:'stripe'},{num:10,color:'#2980b9',type:'stripe'},{num:11,color:'#e74c3c',type:'stripe'},
+  {num:12,color:'#8e44ad',type:'stripe'},{num:13,color:'#e67e22',type:'stripe'},{num:14,color:'#27ae60',type:'stripe'},{num:15,color:'#7f1d1d',type:'stripe'}
+];
+
+/* State */
+let totalPlayers=2,currentPlayer=1,playerGroups={},gameOver=false,ballInHand=false;
+let shotInProgress=false,shotTracker=null,isDraggingCue=false,aimPointTable={x:200,y:TABLE_H/2};
+let isAITurn=false,aiDifficulty='normal',tipX=0,tipY=0,draggingTip=false;
+let cueBall=null,balls=[],undoStack=[],shotLeft=0,aiWait=0,previousFrame=performance.now();
+const enhanced={paused:false,elapsed:0,history:[],shotCount:0};
+
+/* Multiplayer & Login State */
+let isOnlineGame=false,isRoomHost=false,localSeat=1,currentRoomCode='';
+let peer=null,hostConn=null;
+const peerConnections=new Map();
+let lobbySeats=[];
+let lobbyReady=false;
+
+/* Extra rules */
+let isBreakShot=true,playerFouls={},openTable=true,safetyRequested=false,ballInHandBehindHeadString=false;
+let calledPocket=null,awaitingPocketCall=false,calledPocketRings=[];
+let lastWinner=null;
+
+/* AI visualization */
+let aiPhase='idle',aiAimDir={x:1,y:0},aiAimPoint={x:200,y:TABLE_H/2},aiAimPower=14,aiPhaseTimer=0;
+
+/* Pocketed tray */
+const trayTokens=new Map();
+function buildPocketTray(){solidsTray.innerHTML='';eightTray.innerHTML='';stripesTray.innerHTML='';trayTokens.clear();for(const spec of BALL_SPECS){const el=document.createElement('div');el.className='tray-ball'+(spec.type==='stripe'?' stripe':'');el.style.setProperty('--ball-color',spec.color);el.title=`Ball ${spec.num} (${spec.type})`;const label=document.createElement('span');label.textContent=String(spec.num);el.appendChild(label);if(spec.type==='solid')solidsTray.appendChild(el);else if(spec.type==='eight')eightTray.appendChild(el);else stripesTray.appendChild(el);trayTokens.set(spec.num,{el,spec});}updatePocketTray();}
+function updatePocketTray(){const pocketedNums=new Set(balls.filter(b=>!b.isCue&&b.pocketed).map(b=>b.num));for(const [num,{el,spec}] of trayTokens.entries()){const isPocketed=pocketedNums.has(num);el.classList.toggle('pocketed',isPocketed);if(isPocketed){if(spec.type==='solid'||spec.type==='eight')el.style.background=spec.color;}else{el.style.background='';}}}
+
+/* Undo */
+function syncUndoButton(){
+  const blockedByNet = isOnlineGame && !isRoomHost;
+  undoBtn.disabled = enhanced.paused || shotInProgress || !ballsStopped() || undoStack.length === 0 || blockedByNet;
+}
+function capturePreShotSnapshot(){undoStack.push({totalPlayers,currentPlayer,playerGroups:{...playerGroups},gameOver,ballInHand,ballInHandBehindHeadString,tipX,tipY,calledPocket,isBreakShot,openTable,playerFouls:{...playerFouls},shotCount:enhanced.shotCount,history:enhanced.history.map(h=>({...h})),hudText:statusBox.textContent,balls:balls.map(b=>({num:b.num,isCue:b.isCue,x:b.x,y:b.y,vx:0,vy:0,pocketed:b.pocketed,spinForward:0,spinSide:0,lastDirX:b.lastDirX,lastDirY:b.lastDirY}))});if(undoStack.length>25)undoStack.shift();syncUndoButton();}
+function restoreBallsFromSnapshot(snapBalls){clearBalls();for(const b of snapBalls){const spec=b.isCue?null:BALL_SPECS.find(s=>s.num===b.num);const obj=new Ball(b.x,b.y,spec,!!b.isCue);obj.vx=b.vx||0;obj.vy=b.vy||0;obj.pocketed=!!b.pocketed;obj.spinForward=b.spinForward||0;obj.spinSide=b.spinSide||0;obj.lastDirX=b.lastDirX??1;obj.lastDirY=b.lastDirY??0;obj.mesh.visible=!obj.pocketed;balls.push(obj);if(obj.isCue)cueBall=obj;}}
+function renderHistoryList(){historyEntries.replaceChildren();if(!enhanced.history.length){historyEntries.textContent='No shots yet.';return;}for(const h of enhanced.history){const line=document.createElement('div');line.textContent=h.time+' — '+h.message;historyEntries.appendChild(line);}}
+function undoLastShot(){
+  if(enhanced.paused||shotInProgress||!ballsStopped()||!undoStack.length)return;
+  if(isOnlineGame && !isRoomHost)return;
+  if(isSinglePlayerVsAI()){while(undoStack.length>1 && undoStack[undoStack.length-1].currentPlayer===2)undoStack.pop();}
+  const snap=undoStack.pop();
+  totalPlayers=snap.totalPlayers;currentPlayer=snap.currentPlayer;playerGroups={...snap.playerGroups};
+  gameOver=!!snap.gameOver;ballInHand=!!snap.ballInHand;ballInHandBehindHeadString=!!snap.ballInHandBehindHeadString;
+  tipX=snap.tipX||0;tipY=snap.tipY||0;
+  calledPocket=snap.calledPocket??null;isBreakShot=snap.isBreakShot??isBreakShot;openTable=snap.openTable??openTable;playerFouls=snap.playerFouls??playerFouls;
+  safetyRequested=false;awaitingPocketCall=false;
+  enhanced.shotCount=snap.shotCount||0;enhanced.history=snap.history||[];
+  restoreBallsFromSnapshot(snap.balls);
+  isDraggingCue=false;isAITurn=false;shotInProgress=false;shotTracker=null;aiPhase='idle';
+  cueGroup.visible=false;aimLine.visible=false;deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;ghostBall.visible=false;
+  setPowerGauge(0);winOverlay.style.display='none';shotLeft=0;
+  drawTipPad();buildPlayerHUD();refreshPlayerLabels();renderHistoryList();updatePocketTray();updatePocketRings();
+  updateHUD(snap.hudText||'Shot undone.');syncUndoButton();maybeScheduleAITurn();
+  if(isOnlineGame && isRoomHost){
+    broadcastNetMessage({type:'stateSync',state:exportFullGameState()});
+  }
+}
+undoBtn.addEventListener('click',undoLastShot);
+safetyBtn.addEventListener('click',()=>{
+  if(!canLocalPhoneControl())return;
+  safetyRequested=true;
+  updateHUD(playerName(currentPlayer)+' declared SAFETY — take your shot');
+  broadcastNetMessage({type:'safetyDeclared',player:currentPlayer});
+});
+
+/* Three scene */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a0a12);
+const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.1,200);
+camera.position.set(7,5.4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.sortObjects=true;
+container.appendChild(renderer.domElement);
+renderer.domElement.style.touchAction='none';
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.07;controls.rotateSpeed=.75;controls.zoomSpeed=.85;
+controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=false;
+controls.minDistance=4.2;controls.maxDistance=17;
+controls.minPolarAngle=.22;controls.maxPolarAngle=1.43;
+controls.target.set(0,0,0);
+controls.mouseButtons={MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};
+controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+
+/* ---------- CLOSED POOL ROOM ---------- */
+const roomGroup=new THREE.Group();scene.add(roomGroup);
+const ROOM_W=24,ROOM_D=16,ROOM_H=7,FLOOR_Y=-1.4;
+
+const floorCanvas=document.createElement('canvas');floorCanvas.width=1024;floorCanvas.height=1024;
+const fctx=floorCanvas.getContext('2d');fctx.fillStyle='#5a3218';fctx.fillRect(0,0,1024,1024);
+for(let i=0;i<16;i++){fctx.fillStyle=i%2?'#4a2812':'#5e3618';fctx.fillRect(0,i*64,1024,64);fctx.strokeStyle='#3a1e0a';fctx.lineWidth=2;fctx.beginPath();fctx.moveTo(0,i*64);fctx.lineTo(1024,i*64);fctx.stroke();for(let j=0;j<40;j++){fctx.strokeStyle='rgba(0,0,0,'+(0.03+Math.random()*0.05)+')';fctx.beginPath();const y=i*64+Math.random()*64;fctx.moveTo(Math.random()*1024,y);fctx.lineTo(Math.random()*1024,y+Math.random()*2-1);fctx.stroke();}const offset=Math.random()*200;for(let k=offset;k<1024;k+=256){fctx.strokeStyle='#2e1808';fctx.lineWidth=1.5;fctx.beginPath();fctx.moveTo(k,i*64);fctx.lineTo(k,(i+1)*64);fctx.stroke();}}
+const floorTex=new THREE.CanvasTexture(floorCanvas);floorTex.colorSpace=THREE.SRGBColorSpace;floorTex.wrapS=THREE.RepeatWrapping;floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(2,2);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W,ROOM_D),new THREE.MeshStandardMaterial({map:floorTex,roughness:.65,metalness:.05}));
+floor.rotation.x=-Math.PI/2;floor.position.y=FLOOR_Y;floor.receiveShadow=true;roomGroup.add(floor);
+
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W,ROOM_D),new THREE.MeshStandardMaterial({color:0x1a1a22,roughness:.95}));
+ceiling.rotation.x=Math.PI/2;ceiling.position.y=ROOM_H;roomGroup.add(ceiling);
+
+function buildWall(width,height,pos,rotY){
+  const g=new THREE.Group();const lowerH=2.2;
+  const lower=new THREE.Mesh(new THREE.BoxGeometry(width,lowerH,.25),new THREE.MeshStandardMaterial({color:0x1a4b4b,roughness:.75,metalness:.05}));
+  lower.position.y=FLOOR_Y+lowerH/2;lower.receiveShadow=true;lower.castShadow=true;g.add(lower);
+  for(let i=0;i<Math.floor(width/1.2);i++){const line=new THREE.Mesh(new THREE.BoxGeometry(.04,lowerH-.4,.28),new THREE.MeshStandardMaterial({color:0x0f3333,roughness:.8}));line.position.set(-width/2+.6+i*1.2,FLOOR_Y+lowerH/2,.01);g.add(line);}
+  const chairRail=new THREE.Mesh(new THREE.BoxGeometry(width,.14,.32),new THREE.MeshStandardMaterial({color:0xd4a437,roughness:.35,metalness:.65}));chairRail.position.y=FLOOR_Y+lowerH;g.add(chairRail);
+  const upperH=height-lowerH;
+  const upper=new THREE.Mesh(new THREE.BoxGeometry(width,upperH,.25),new THREE.MeshStandardMaterial({color:0xe8dcc4,roughness:.92}));upper.position.y=FLOOR_Y+lowerH+upperH/2;upper.receiveShadow=true;g.add(upper);
+  const crown=new THREE.Mesh(new THREE.BoxGeometry(width,.25,.32),new THREE.MeshStandardMaterial({color:0xf4e8c8,roughness:.5}));crown.position.y=ROOM_H-.15;g.add(crown);
+  const baseboard=new THREE.Mesh(new THREE.BoxGeometry(width,.22,.35),new THREE.MeshStandardMaterial({color:0x2a1a0c,roughness:.6}));baseboard.position.y=FLOOR_Y+.11;g.add(baseboard);
+  g.position.set(...pos);g.rotation.y=rotY;roomGroup.add(g);
+}
+buildWall(ROOM_W,ROOM_H,[0,0,-ROOM_D/2],0);
+buildWall(ROOM_W,ROOM_H,[0,0,ROOM_D/2],Math.PI);
+buildWall(ROOM_D,ROOM_H,[-ROOM_W/2,0,0],Math.PI/2);
+buildWall(ROOM_D,ROOM_H,[ROOM_W/2,0,0],-Math.PI/2);
+
+/* ============ WALL PHOTO FRAMES ============ */
+const sharedPhotoLoader = new THREE.TextureLoader();
+const photoTextureCache = new Map();
+
+function loadPhotoTexture(photoFile, fallbackColor1, fallbackColor2, onReady){
+  const cacheKey = `${photoFile}|${fallbackColor1}|${fallbackColor2}`;
+  if(photoTextureCache.has(cacheKey)){
+    const cached = photoTextureCache.get(cacheKey);
+    if(cached.tex) onReady(cached.tex);
+    else cached.callbacks.push(onReady);
+    return;
+  }
+  const entry = { tex: null, callbacks: [onReady] };
+  photoTextureCache.set(cacheKey, entry);
+
+  sharedPhotoLoader.load(
+    photoFile,
+    (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      entry.tex = tex;
+      for(const cb of entry.callbacks) cb(tex);
+      entry.callbacks = [];
+    },
+    undefined,
+    () => {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 320;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0,0,256,320);
+      grad.addColorStop(0, fallbackColor1);
+      grad.addColorStop(1, fallbackColor2);
+      ctx.fillStyle = grad; ctx.fillRect(0,0,256,320);
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath(); ctx.arc(128,160,80,0,Math.PI*2); ctx.fill();
+      const fallbackTex = new THREE.CanvasTexture(c);
+      fallbackTex.colorSpace = THREE.SRGBColorSpace;
+      entry.tex = fallbackTex;
+      for(const cb of entry.callbacks) cb(fallbackTex);
+      entry.callbacks = [];
+    }
+  );
+}
+
+function addPhotoFrame(x, y, z, rotY, photoFile, fallbackColor1, fallbackColor2, frameW=1.7, frameH=2.2){
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(frameW + 0.16, frameH + 0.16, 0.12),
+    new THREE.MeshStandardMaterial({color:0xd4a437, roughness:0.35, metalness:0.65})
+  );
+  frame.castShadow = true;
+  g.add(frame);
+
+  const mat = new THREE.Mesh(
+    new THREE.PlaneGeometry(frameW, frameH),
+    new THREE.MeshStandardMaterial({color:0x111111, roughness:0.9})
+  );
+  mat.position.z = 0.065;
+  g.add(mat);
+
+  const photoMat = new THREE.MeshStandardMaterial({color:0x222222, roughness:0.7});
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(frameW - 0.25, frameH - 0.25), photoMat);
+  photo.position.z = 0.07;
+  g.add(photo);
+
+  loadPhotoTexture(photoFile, fallbackColor1, fallbackColor2, (tex) => {
+    photoMat.map = tex;
+    photoMat.color.setHex(0xffffff);
+    photoMat.needsUpdate = true;
+    const img = tex.image;
+    if(img && img.width && img.height){
+      const imgAspect = img.width / img.height;
+      const boxAspect = (frameW - 0.25) / (frameH - 0.25);
+      if(imgAspect > boxAspect){
+        photo.scale.set(1, boxAspect / imgAspect, 1);
+      } else {
+        photo.scale.set(imgAspect / boxAspect, 1, 1);
+      }
+    }
+  });
+
+  const spot = new THREE.PointLight(0xffe0a0, 5, 4.5, 2);
+  spot.position.set(0, frameH/2 + 0.4, 0.5);
+  g.add(spot);
+
+  roomGroup.add(g);
+  return g;
+}
+
+addPhotoFrame(-5.6, 3.4, -ROOM_D/2 + 0.18, 0, 'photo1.jpg', '#3a5f7a', '#0a1a2a');
+addPhotoFrame(-2.2, 3.4, -ROOM_D/2 + 0.18, 0, 'photo2.jpg', '#7a3a5f', '#2a0a1a');
+addPhotoFrame( 2.2, 3.4, -ROOM_D/2 + 0.18, 0, 'photo3.jpg', '#5f7a3a', '#1a2a0a');
+addPhotoFrame( 5.6, 3.4, -ROOM_D/2 + 0.18, 0, 'photo4.jpg', '#7a5f3a', '#2a1a0a');
+
+addPhotoFrame(-ROOM_W/2 + 0.18, 3.4, 3.5, Math.PI/2, 'photo1.jpg', '#3a5f7a', '#0a1a2a', 2.0, 2.6);
+addPhotoFrame(-ROOM_W/2 + 0.18, 3.4, 0.5, Math.PI/2, 'photo3.jpg', '#5f7a3a', '#1a2a0a', 1.7, 2.2);
+
+addPhotoFrame(ROOM_W/2 - 0.18, 3.4, 3.5, -Math.PI/2, 'photo4.jpg', '#7a5f3a', '#2a1a0a', 2.0, 2.6);
+addPhotoFrame(ROOM_W/2 - 0.18, 3.4, 0.5, -Math.PI/2, 'photo2.jpg', '#7a3a5f', '#2a0a1a', 1.7, 2.2);
+
+const cueRack=new THREE.Group();cueRack.position.set(-ROOM_W/2+.35,1.5,-2);roomGroup.add(cueRack);
+const rackBack=new THREE.Mesh(new THREE.BoxGeometry(.15,2.2,1.2),new THREE.MeshStandardMaterial({color:0x3a2510,roughness:.5,metalness:.15}));rackBack.castShadow=true;cueRack.add(rackBack);
+for(let i=-1;i<=1;i++){const cue=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,4.5,12),new THREE.MeshStandardMaterial({color:0xd4a373,roughness:.4}));cue.rotation.x=Math.PI/2;cue.position.set(.2,0,i*.35);cue.castShadow=true;cueRack.add(cue);}
+
+const sideTable=new THREE.Group();sideTable.position.set(6.5,0,-3);roomGroup.add(sideTable);
+const stTop=new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,1.8),new THREE.MeshStandardMaterial({color:0x3a1a0a,roughness:.4,metalness:.2}));
+stTop.position.y=-.55;stTop.castShadow=true;stTop.receiveShadow=true;sideTable.add(stTop);
+for(const [sx,sz] of [[-.75,-.75],[.75,-.75],[-.75,.75],[.75,.75]]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,1.25,.12),new THREE.MeshStandardMaterial({color:0x2a1006,roughness:.5}));leg.position.set(sx,-1.15,sz);leg.castShadow=true;sideTable.add(leg);}
+for(const [dx,dc] of [[-.4,0x88ccff],[.3,0xff88aa]]){const glass=new THREE.Mesh(new THREE.CylinderGeometry(.14,.11,.42,16),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:.1,transparent:true,opacity:.45}));glass.position.set(dx,-.15,-.1);sideTable.add(glass);const liquid=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,.26,16),new THREE.MeshStandardMaterial({color:dc,roughness:.2,transparent:true,opacity:.85}));liquid.position.set(dx,-.2,-.1);sideTable.add(liquid);}
+
+for(const [x,y,z] of [[-9,3.2,-ROOM_D/2+.2],[-7.2,3.2,-ROOM_D/2+.2],[7.2,3.2,-ROOM_D/2+.2],[9,3.2,-ROOM_D/2+.2]]){
+  const bracket=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.15),new THREE.MeshStandardMaterial({color:0xc9a227,roughness:.4,metalness:.6}));bracket.position.set(x,y,z);roomGroup.add(bracket);
+  const sconce=new THREE.Mesh(new THREE.SphereGeometry(.18,16,16),new THREE.MeshStandardMaterial({color:0xffcc88,emissive:0xffaa55,emissiveIntensity:2.5}));sconce.position.set(x,y,z+.15);roomGroup.add(sconce);
+  const sl=new THREE.PointLight(0xffaa66,8,7,2);sl.position.set(x,y,z+.4);roomGroup.add(sl);
+}
+
+for(const x of [-3.5,0,3.5]){
+  const mount=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,16),new THREE.MeshStandardMaterial({color:0x111,roughness:.4,metalness:.6}));mount.position.set(x,ROOM_H-.05,0);roomGroup.add(mount);
+  const cord=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,3.2,8),new THREE.MeshStandardMaterial({color:0x111}));cord.position.set(x,ROOM_H-1.65,0);roomGroup.add(cord);
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(.6,.8,24,1,true),new THREE.MeshStandardMaterial({color:0x0a2540,roughness:.45,metalness:.5,side:THREE.DoubleSide}));shade.position.set(x,3.9,0);roomGroup.add(shade);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,16,16),new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffcc66,emissiveIntensity:3}));bulb.position.set(x,3.85,0);roomGroup.add(bulb);
+  const poolLight=new THREE.PointLight(0xffe6b0,40,14,2);poolLight.position.set(x,3.6,0);poolLight.castShadow=true;poolLight.shadow.mapSize.set(1024,1024);roomGroup.add(poolLight);
+}
+
+const rugCanvas=document.createElement('canvas');rugCanvas.width=512;rugCanvas.height=512;
+const rctx=rugCanvas.getContext('2d');rctx.fillStyle='#4a1a1a';rctx.fillRect(0,0,512,512);
+rctx.strokeStyle='#c9a227';rctx.lineWidth=18;rctx.strokeRect(30,30,452,452);
+rctx.strokeStyle='#7a1f1f';rctx.lineWidth=8;rctx.strokeRect(60,60,392,392);
+rctx.beginPath();rctx.arc(256,256,90,0,Math.PI*2);rctx.fillStyle='#8b1a1a';rctx.fill();rctx.strokeStyle='#c9a227';rctx.lineWidth=6;rctx.stroke();
+for(const [cx,cy] of [[110,110],[402,110],[110,402],[402,402]]){rctx.beginPath();rctx.arc(cx,cy,30,0,Math.PI*2);rctx.fillStyle='#7a1f1f';rctx.fill();rctx.strokeStyle='#c9a227';rctx.lineWidth=4;rctx.stroke();}
+const rugTex=new THREE.CanvasTexture(rugCanvas);rugTex.colorSpace=THREE.SRGBColorSpace;
+const rug=new THREE.Mesh(new THREE.PlaneGeometry(13,9),new THREE.MeshStandardMaterial({map:rugTex,roughness:.95}));
+rug.rotation.x=-Math.PI/2;rug.position.set(0,FLOOR_Y+.01,0);rug.receiveShadow=true;roomGroup.add(rug);
+
+/* LIGHTING */
+scene.add(new THREE.AmbientLight(0xffffff,.25));
+scene.add(new THREE.HemisphereLight(0xbfe0ff,0x3a2010,.4));
+const dirLight=new THREE.DirectionalLight(0xfff8e7,.7);
+dirLight.position.set(3,12,3);dirLight.castShadow=true;dirLight.shadow.mapSize.set(2048,2048);
+dirLight.shadow.camera.near=1;dirLight.shadow.camera.far=40;
+dirLight.shadow.camera.left=-12;dirLight.shadow.camera.right=12;
+dirLight.shadow.camera.top=12;dirLight.shadow.camera.bottom=-12;
+scene.add(dirLight);
+
+/* Coordinate conversion */
+const toWorldX=px=>(px-TABLE_W/2)*WORLD_SCALE;
+const toWorldZ=py=>(py-TABLE_H/2)*WORLD_SCALE;
+const toTableX=wx=>wx/WORLD_SCALE+TABLE_W/2;
+const toTableY=wz=>wz/WORLD_SCALE+TABLE_H/2;
+
+/* Camera presets */
+const CAMERA_PRESETS={
+  corner:{pos:new THREE.Vector3(7,5.4,8),target:new THREE.Vector3(0,0,0),btn:camCornerBtn},
+  breakView:{pos:new THREE.Vector3(-6.2,2.8,1.1),target:new THREE.Vector3(1,.05,0),btn:camBreakBtn},
+  sideView:{pos:new THREE.Vector3(0,4.1,9.5),target:new THREE.Vector3(0,0,0),btn:camSideBtn}
+};
+let activeCameraPreset='corner',cameraTransition=null;
+function highlightCameraPreset(name){activeCameraPreset=name;for(const [key,preset] of Object.entries(CAMERA_PRESETS)){if(!preset.btn)continue;const active=key===name;preset.btn.classList.toggle('cam-active',active);preset.btn.classList.toggle('secondary',!active);}}
+function applyCameraPreset(name,instant=false){const preset=CAMERA_PRESETS[name];if(!preset)return;highlightCameraPreset(name);if(instant){cameraTransition=null;camera.position.copy(preset.pos);controls.target.copy(preset.target);controls.update();return;}cameraTransition={pos:preset.pos.clone(),target:preset.target.clone()};}
+function updateCameraTransition(dt){if(!cameraTransition)return;const alpha=1-Math.exp(-dt*6);camera.position.lerp(cameraTransition.pos,alpha);controls.target.lerp(cameraTransition.target,alpha);if(camera.position.distanceTo(cameraTransition.pos)<.02&&controls.target.distanceTo(cameraTransition.target)<.02){camera.position.copy(cameraTransition.pos);controls.target.copy(cameraTransition.target);cameraTransition=null;}}
+controls.addEventListener('start',()=>{cameraTransition=null;highlightCameraPreset('');});
+camCornerBtn.addEventListener('click',()=>applyCameraPreset('corner'));
+camBreakBtn.addEventListener('click',()=>applyCameraPreset('breakView'));
+camSideBtn.addEventListener('click',()=>applyCameraPreset('sideView'));
+window.addEventListener('keydown',e=>{const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoLastShot();return;}if(e.key==='1')applyCameraPreset('corner');else if(e.key==='2')applyCameraPreset('breakView');else if(e.key==='3'||e.key.toLowerCase()==='r')applyCameraPreset('sideView');});
+
+/* ============ POOL TABLE ============ */
+const tableGroup=new THREE.Group();scene.add(tableGroup);
+
+const feltMesh=new THREE.Mesh(new THREE.BoxGeometry(W_WORLD,.25,H_WORLD),new THREE.MeshStandardMaterial({color:0x1e7e34,roughness:.85,metalness:.05}));
+feltMesh.position.set(0,-.125,0);feltMesh.receiveShadow=true;tableGroup.add(feltMesh);
+
+const railMat=new THREE.MeshStandardMaterial({color:0x5c3a21,roughness:.5,metalness:.1});
+const railThick=.36,railHeight=.28,railY=railHeight/2-.12;
+const topBottomGeo=new THREE.BoxGeometry(W_WORLD+railThick*2,railHeight,railThick);
+[-H_WORLD/2-railThick/2,H_WORLD/2+railThick/2].forEach(z=>{const rail=new THREE.Mesh(topBottomGeo,railMat);rail.position.set(0,railY,z);rail.castShadow=true;rail.receiveShadow=true;tableGroup.add(rail);});
+const sideGeo=new THREE.BoxGeometry(railThick,railHeight,H_WORLD);
+[-W_WORLD/2-railThick/2,W_WORLD/2+railThick/2].forEach(x=>{const rail=new THREE.Mesh(sideGeo,railMat);rail.position.set(x,railY,0);rail.castShadow=true;rail.receiveShadow=true;tableGroup.add(rail);});
+
+const apron=new THREE.Mesh(new THREE.BoxGeometry(W_WORLD+.5,.5,H_WORLD+.5),new THREE.MeshStandardMaterial({color:0x3e2616,roughness:.6,metalness:.15}));
+apron.position.set(0,-.45,0);apron.castShadow=true;apron.receiveShadow=true;tableGroup.add(apron);
+
+const legMat=new THREE.MeshStandardMaterial({color:0x2e1c10,roughness:.55,metalness:.2});
+const legTopMat=new THREE.MeshStandardMaterial({color:0x4a2f1a,roughness:.5,metalness:.25});
+const LEG_LEN=1.35;
+const legPositions=[[-W_WORLD/2+.35,-H_WORLD/2+.35],[W_WORLD/2-.35,-H_WORLD/2+.35],[-W_WORLD/2+.35,H_WORLD/2-.35],[W_WORLD/2-.35,H_WORLD/2-.35]];
+legPositions.forEach(([x,z])=>{
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.42,LEG_LEN,.42),legMat);
+  leg.position.set(x,-.7-LEG_LEN/2,z);leg.castShadow=true;leg.receiveShadow=true;tableGroup.add(leg);
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(.52,.12,.52),legTopMat);collar.position.set(x,-.78,z);collar.castShadow=true;tableGroup.add(collar);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.52,.1,.52),legTopMat);foot.position.set(x,-1.34,z);foot.castShadow=true;tableGroup.add(foot);
+});
+const beam=new THREE.Mesh(new THREE.BoxGeometry(W_WORLD-.9,.18,.3),legMat);beam.position.set(0,-.95,0);beam.castShadow=true;tableGroup.add(beam);
+const crossBeam=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,H_WORLD-.9),legMat);crossBeam.position.set(0,-.95,0);crossBeam.castShadow=true;tableGroup.add(crossBeam);
+
+const headLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(toWorldX(200),.004,-H_WORLD/2),new THREE.Vector3(toWorldX(200),.004,H_WORLD/2)]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.3}));
+tableGroup.add(headLine);
+
+const pocketGeo=new THREE.CylinderGeometry(POCKET_RADIUS*WORLD_SCALE,POCKET_RADIUS*WORLD_SCALE,.03,32);
+const pocketMat=new THREE.MeshStandardMaterial({color:0x050505,roughness:.95});
+const funnelMat=new THREE.MeshStandardMaterial({color:0x020202,roughness:1,side:THREE.DoubleSide});
+POCKETS.forEach((p,idx)=>{
+  const disc=new THREE.Mesh(pocketGeo,pocketMat);disc.position.set(toWorldX(p.x),.008,toWorldZ(p.y));tableGroup.add(disc);
+  const funnel=new THREE.Mesh(new THREE.CylinderGeometry(POCKET_RADIUS*WORLD_SCALE,POCKET_RADIUS*WORLD_SCALE*.5,.4,24,1,true),funnelMat);
+  funnel.position.set(toWorldX(p.x),-.22,toWorldZ(p.y));tableGroup.add(funnel);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(POCKET_RADIUS*WORLD_SCALE*1.3,POCKET_RADIUS*WORLD_SCALE*1.7,32),new THREE.MeshBasicMaterial({color:0xffc107,side:THREE.DoubleSide,transparent:true,opacity:0}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(toWorldX(p.x),.015,toWorldZ(p.y));ring.visible=false;ring.userData.pocketIndex=idx;ring.frustumCulled=false;tableGroup.add(ring);calledPocketRings.push(ring);
+});
+
+const lampHousingMat = new THREE.MeshStandardMaterial({color:0x3a2a1a,roughness:.4,metalness:.7});
+for(const sx of [-1, 1]){
+  const xPos = sx * (W_WORLD/2 + railThick + 0.12);
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.7), lampHousingMat);
+  housing.position.set(xPos, .28, 0); housing.castShadow = true; tableGroup.add(housing);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(.12,.05,.5), new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffcc66,emissiveIntensity:3,roughness:.4}));
+  glow.position.set(xPos - sx*.08, .22, 0); tableGroup.add(glow);
+  const sideLight = new THREE.PointLight(0xffe0a0, 22, 8, 2);
+  sideLight.position.set(xPos - sx*.4, 1.5, 0); sideLight.castShadow = true; sideLight.shadow.mapSize.set(512,512); tableGroup.add(sideLight);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(.04,.1,H_WORLD*.9), new THREE.MeshBasicMaterial({color:0xffd28a,transparent:true,opacity:.35}));
+  rim.position.set(xPos - sx*.1, .28, 0); tableGroup.add(rim);
+}
+
+/* ============ BALLS ============ */
+function createBallTexture(ball){
+  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+  if(ball.isCue){g.fillStyle='#ffffff';g.fillRect(0,0,1024,512);}
+  else if(ball.type==='stripe'){g.fillStyle='#f8f9fa';g.fillRect(0,0,1024,512);g.fillStyle=ball.color;g.fillRect(0,128,1024,256);}
+  else{g.fillStyle=ball.color;g.fillRect(0,0,1024,512);}
+  if(!ball.isCue){
+    const centers=[[256,256],[768,256],[512,128],[512,384]];
+    for(const [cx,cy] of centers){
+      g.beginPath();g.arc(cx,cy,86,0,Math.PI*2);g.fillStyle='#ffffff';g.fill();
+      g.lineWidth=8;g.strokeStyle='#111111';g.stroke();
+      g.fillStyle='#111111';g.font='bold 120px Arial';g.textAlign='center';g.textBaseline='middle';
+      g.fillText(String(ball.num),cx,cy+8);
+    }
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+  return t;
+}
+const ballRadiusWorld=BALL_RADIUS*WORLD_SCALE;
+const ballGeo=new THREE.SphereGeometry(ballRadiusWorld,32,24);
+const upAxis=new THREE.Vector3(0,1,0);
+
+class Ball{
+  constructor(x,y,spec=null,isCue=false){
+    this.x=x;this.y=y;this.vx=0;this.vy=0;this.isCue=isCue;
+    this.num=isCue?0:spec.num;this.color=isCue?'#ffffff':spec.color;this.type=isCue?'cue':spec.type;
+    this.pocketed=false;this.falling=false;this.fallY=ballRadiusWorld;this.fallPocket=null;this.fallPocketIndex=-1;
+    this.spinForward=0;this.spinSide=0;this.rollX=0;this.rollY=0;this.lastDirX=1;this.lastDirY=0;
+    this.mesh=new THREE.Mesh(ballGeo,new THREE.MeshStandardMaterial({map:createBallTexture(this),roughness:.22,metalness:.08}));
+    this.mesh.castShadow=true;this.mesh.receiveShadow=true;
+    this.mesh.frustumCulled=false;
+    this.mesh.renderOrder=10;
+    scene.add(this.mesh);this.syncMesh(0,0);
+  }
+  resetSpin(){this.spinForward=0;this.spinSide=0;this.rollX=0;this.rollY=0;this.mesh.quaternion.identity();}
+  syncMesh(prevX,prevY){
+    if(this.pocketed&&!this.falling){this.mesh.visible=false;return;}
+    this.mesh.visible=true;
+    if(this.falling&&this.fallPocket){this.mesh.position.set(toWorldX(this.fallPocket.x),this.fallY,toWorldZ(this.fallPocket.y));}
+    else{this.mesh.position.set(toWorldX(this.x),ballRadiusWorld,toWorldZ(this.y));}
+    const dx=(this.x-prevX)*WORLD_SCALE,dz=(this.y-prevY)*WORLD_SCALE,dist=Math.hypot(dx,dz);
+    if(dist>1e-6){const axis=new THREE.Vector3(dz,0,-dx).normalize();this.mesh.rotateOnWorldAxis(axis,dist/ballRadiusWorld);}
+    if(Math.abs(this.spinSide)>.001){this.mesh.rotateOnWorldAxis(upAxis,this.spinSide*.045);}
+  }
+  update(tracker){
+    if(this.pocketed){
+      if(this.falling){
+        this.fallY -= 0.025;
+        const scale = Math.max(0.08, 1 + (this.fallY - ballRadiusWorld) * 1.5);
+        this.mesh.scale.setScalar(scale);
+        this.syncMesh(this.x,this.y);
+        if(this.fallY < -0.4){ this.falling=false; this.mesh.visible=false; }
+      }
+      return;
+    }
+    const h = 1 / SUB,px = this.x, py = this.y;
+    const speed = Math.hypot(this.vx,this.vy);
+    if(speed > 0.02){ this.lastDirX = this.vx/speed; this.lastDirY = this.vy/speed; }
+    if(this.rollX || this.rollY){const k = 0.08 * h;this.vx += this.rollX*k; this.vy += this.rollY*k;this.rollX *= 1-k; this.rollY *= 1-k;if(Math.hypot(this.rollX,this.rollY) < 0.05){ this.rollX=0; this.rollY=0; }}
+    this.spinSide *= 0.975 ** h;
+    this.x += this.vx * h; this.y += this.vy * h;
+    this.vx *= FRICTION ** h; this.vy *= FRICTION ** h;
+    if(Math.hypot(this.vx,this.vy) < 0.05 && !this.rollX && !this.rollY){ this.vx=0; this.vy=0; this.spinForward=0; }
+    for(let pi=0;pi<POCKETS.length;pi++){
+      const p = POCKETS[pi]; const d = Math.hypot(this.x-p.x, this.y-p.y);
+      if(d < POCKET_RADIUS * 1.55){
+        this.pocketed = true; this.falling = true; this.fallPocket = p; this.fallPocketIndex = pi; this.fallY = ballRadiusWorld;
+        this.vx=0; this.vy=0; this.rollX=0; this.rollY=0; this.spinForward=0; this.spinSide=0;
+        this.mesh.scale.setScalar(1);
+        if(tracker) tracker.pocketedThisShot.push(this);
+        updatePocketTray(); sfxPocket(); return;
+      }
+    }
+    let hitV=false, hitH=false;
+    if(this.x < BALL_RADIUS || this.x > TABLE_W-BALL_RADIUS){this.x = Math.max(BALL_RADIUS, Math.min(TABLE_W-BALL_RADIUS, this.x));this.vx *= -RESTITUTION; hitV = true;}
+    if(this.y < BALL_RADIUS || this.y > TABLE_H-BALL_RADIUS){this.y = Math.max(BALL_RADIUS, Math.min(TABLE_H-BALL_RADIUS, this.y));this.vy *= -RESTITUTION; hitH = true;}
+    if(hitV || hitH){
+      sfxRailHit(Math.hypot(this.vx,this.vy));
+      if(tracker?.firstBallHit) tracker.railHitAfterContact = true;
+      if(Math.abs(this.spinSide) > 0.01){ if(hitV) this.vy += this.spinSide * 0.14; if(hitH) this.vx -= this.spinSide * 0.14; this.spinSide *= -0.6; }
+    }
+    const side = this.spinSide; this.spinSide = side * h; this.syncMesh(px,py); this.spinSide = side;
+  }
+  dispose(){scene.remove(this.mesh);this.mesh.material.map?.dispose();this.mesh.material.dispose();}
+}
+
+/* ============ CUE & TRAJECTORY ============ */
+const cueGroup=new THREE.Group();cueGroup.visible=false;scene.add(cueGroup);
+const stickGeo=new THREE.CylinderGeometry(.022,.036,2.2,16);stickGeo.rotateZ(Math.PI/2);
+const stickMesh=new THREE.Mesh(stickGeo,new THREE.MeshStandardMaterial({color:0xd4a373,roughness:.45}));stickMesh.castShadow=true;cueGroup.add(stickMesh);
+const tipGeo=new THREE.CylinderGeometry(.021,.022,.06,16);tipGeo.rotateZ(Math.PI/2);
+const tipMesh=new THREE.Mesh(tipGeo,new THREE.MeshStandardMaterial({color:0x3498db,roughness:.7}));cueGroup.add(tipMesh);
+
+const aimLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,ballRadiusWorld,0),new THREE.Vector3(2.8,ballRadiusWorld,0)]),new THREE.LineBasicMaterial({color:0x8fffd0,transparent:true,opacity:.9}));aimLine.visible=false;aimLine.frustumCulled=false;scene.add(aimLine);
+const deflectionLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,ballRadiusWorld,0),new THREE.Vector3(1.2,ballRadiusWorld,0)]),new THREE.LineBasicMaterial({color:0xffe082,transparent:true,opacity:.9}));deflectionLine.visible=false;deflectionLine.frustumCulled=false;scene.add(deflectionLine);
+const tangentLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,ballRadiusWorld,0),new THREE.Vector3(1.0,ballRadiusWorld,0)]),new THREE.LineBasicMaterial({color:0xff6b6b,transparent:true,opacity:.85}));tangentLine.visible=false;tangentLine.frustumCulled=false;scene.add(tangentLine);
+const impactRing=new THREE.Mesh(new THREE.RingGeometry(ballRadiusWorld*.85,ballRadiusWorld*1.08,28),new THREE.MeshBasicMaterial({color:0x8fffd0,side:THREE.DoubleSide,transparent:true,opacity:.8}));impactRing.rotation.x=-Math.PI/2;impactRing.visible=false;impactRing.frustumCulled=false;scene.add(impactRing);
+const ghostBall=new THREE.Mesh(ballGeo,new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55}));ghostBall.visible=false;ghostBall.frustumCulled=false;scene.add(ghostBall);
+
+function setPowerGauge(percent){const c=Math.max(0,Math.min(100,Math.round(percent)));powerFill.style.width=c+'%';powerValue.textContent=c+'%';}
+
+function computeAimProjection(startX,startY,dirX,dirY){
+  const minX=BALL_RADIUS,maxX=TABLE_W-BALL_RADIUS,minY=BALL_RADIUS,maxY=TABLE_H-BALL_RADIUS,hitDist=BALL_RADIUS*2;
+  let bestT=Infinity,hitBall=null;
+  for(const b of balls){if(b.isCue||b.pocketed)continue;const ocX=startX-b.x,ocY=startY-b.y,proj=ocX*dirX+ocY*dirY,c=ocX*ocX+ocY*ocY-hitDist*hitDist,disc=proj*proj-c;if(disc>=0){const t=-proj-Math.sqrt(disc);if(t>0&&t<bestT){bestT=t;hitBall=b;}}}
+  if(dirX>1e-5){const tx=(maxX-startX)/dirX;if(tx>0&&tx<bestT){bestT=tx;hitBall=null;}}else if(dirX<-1e-5){const tx=(minX-startX)/dirX;if(tx>0&&tx<bestT){bestT=tx;hitBall=null;}}
+  if(dirY>1e-5){const ty=(maxY-startY)/dirY;if(ty>0&&ty<bestT){bestT=ty;hitBall=null;}}else if(dirY<-1e-5){const ty=(minY-startY)/dirY;if(ty>0&&ty<bestT){bestT=ty;hitBall=null;}}
+  const endX=Number.isFinite(bestT)?startX+dirX*bestT:startX+dirX*280,endY=Number.isFinite(bestT)?startY+dirY*bestT:startY+dirY*280;
+  let deflect=null,tangent=null;
+  if(hitBall){
+    const nx=(hitBall.x-endX)/hitDist,ny=(hitBall.y-endY)/hitDist,dot=dirX*nx+dirY*ny;
+    deflect={targetBall:hitBall,targetX:hitBall.x,targetY:hitBall.y,dirX:nx,dirY:ny,len:Math.max(35,dot*180)};
+    const tx=-ny,ty=nx,cueSide=(dirX*tx+dirY*ty)>=0?1:-1,tangentStrength=Math.sqrt(Math.max(0,1-dot*dot));
+    tangent={startX:endX,startY:endY,dirX:tx*cueSide,dirY:ty*cueSide,len:Math.max(25,tangentStrength*140)};
+  }
+  return{endX,endY,hitBall,deflect,tangent};
+}
+
+/* ============ PLAYERS & PERMISSIONS ===== */
+const RACK_ORDER=[1,9,2,3,8,10,11,4,12,5,6,13,7,14,15];
+function isSinglePlayerVsAI(){return !isOnlineGame && playerCountSelect.value==='1';}
+function playerName(i){
+  const el=$('pname'+i);
+  if(el?.value.trim())return el.value.trim();
+  if(isSinglePlayerVsAI())return i===1?'You':'AI';
+  return 'Player '+i;
+}
+function canLocalPhoneControl(){
+  if(gameOver || enhanced.paused || isAITurn || !ballsStopped()) return false;
+  if(!isOnlineGame) return true;
+  return currentPlayer === localSeat;
+}
+function updateRoomBadge(){
+  if(!isOnlineGame){
+    roomBadge.textContent = isSinglePlayerVsAI() ? 'Mode: 1 vs AI' : `Mode: Local (${totalPlayers}P)`;
+  } else {
+    const myName = playerName(localSeat);
+    roomBadge.textContent = `Room ${currentRoomCode} · ${myName} (P${localSeat}/${totalPlayers})`;
+  }
+}
+function buildPlayerHUD(){
+  playersContainer.innerHTML='';
+  for(let i=1;i<=totalPlayers;i++){
+    const box=document.createElement('div');
+    box.className='player-box';box.id='p'+i+'Box';
+    const seatTag = isOnlineGame && i===localSeat ? ' (You)' : '';
+    box.innerHTML=`<div class="player-name">${playerName(i)}${seatTag}</div><div id="p${i}Group" class="player-group">Group: Open</div><div id="p${i}Fouls" class="player-fouls"></div>`;
+    playersContainer.appendChild(box);
+  }
+  updateFoulIndicators();
+  updateRoomBadge();
+}
+function refreshPlayerLabels(){
+  for(let i=1;i<=totalPlayers;i++){
+    const box=$('p'+i+'Box');
+    if(box){
+      const seatTag = isOnlineGame && i===localSeat ? ' (You)' : '';
+      box.querySelector('.player-name').textContent=playerName(i)+seatTag;
+    }
+  }
+  updateRoomBadge();
+}
+function updateFoulIndicators(){for(let i=1;i<=totalPlayers;i++){const el=$('p'+i+'Fouls');if(!el)continue;const n=playerFouls[i]||0;el.textContent=n>0?'Fouls: '+n+'/3':'';}}
+function clearBalls(){for(const b of balls)b.dispose();balls=[];cueBall=null;}
+
+function initGame({skipNetBroadcast=false}={}){
+  initAudio();enhanced.elapsed=0;enhanced.history=[];enhanced.shotCount=0;undoStack=[];shotLeft=0;aiWait=0;
+  matchInfo.textContent='00:00';renderHistoryList();setPaused(false);setPowerGauge(0);
+  applyCameraPreset('corner',true);
+  const selectedCount=parseInt(playerCountSelect.value,10);
+  aiDifficulty=aiDiffSelect.value;
+  totalPlayers=selectedCount===1?2:selectedCount;
+  if(!isOnlineGame){
+    if(selectedCount===1&&$('pname2').value.trim()==='Player 2'){$('pname2').value='AI';}
+    else if(selectedCount!==1&&$('pname2').value.trim()==='AI'){$('pname2').value='Player 2';}
+  }
+  clearBalls();cueBall=new Ball(200,TABLE_H/2,null,true);balls=[cueBall];
+  const startX=560,startY=TABLE_H/2;let idx=0;
+  for(let row=0;row<5;row++)for(let col=0;col<=row;col++){
+    const specNum=RACK_ORDER[idx++],spec=BALL_SPECS.find(s=>s.num===specNum);
+    const x=startX+row*(BALL_RADIUS*1.75),y=startY+(col-row/2)*(BALL_RADIUS*2.05);
+    balls.push(new Ball(x,y,spec,false));
+  }
+  currentPlayer=1;playerGroups={};for(let i=1;i<=totalPlayers;i++)playerGroups[i]=null;
+  ballInHand=false;gameOver=false;shotTracker=null;shotInProgress=false;isDraggingCue=false;
+  tipX=0;tipY=0;isAITurn=false;
+  isBreakShot=true;openTable=true;playerFouls={};safetyRequested=false;ballInHandBehindHeadString=false;
+  calledPocket=null;awaitingPocketCall=false;aiPhase='idle';lastWinner=null;
+  cueGroup.visible=false;aimLine.visible=false;deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;ghostBall.visible=false;
+  winOverlay.style.display='none';
+  buildPlayerHUD();buildPocketTray();drawTipPad();updatePocketRings();
+  updateHUD(isSinglePlayerVsAI()?"Your break — hit any ball except the 8-ball and send a ball to a rail or pocket":playerName(1)+"'s break — hit any ball except the 8-ball and send a ball to a rail or pocket");
+  syncUndoButton();shotClockEl.textContent='';
+  maybeScheduleAITurn();
+  startShotClock();
+  if(!skipNetBroadcast && isOnlineGame && isRoomHost){
+    broadcastNetMessage({type:'stateSync',state:exportFullGameState()});
+  }
+}
+
+function formatGroup(g){if(!g)return'Open';return g==='solid'?'Solids (1–7)':'Stripes (9–15)';}
+function updateHUD(message){
+  for(let i=1;i<=totalPlayers;i++){const box=$('p'+i+'Box'),grp=$('p'+i+'Group');if(box)box.classList.toggle('active',currentPlayer===i&&!gameOver);if(grp)grp.textContent='Group: '+formatGroup(playerGroups[i]);}
+  updateFoulIndicators();
+  if(isOnlineGame && !gameOver && currentPlayer !== localSeat){
+    statusBox.textContent = `${message} · Waiting for ${playerName(currentPlayer)}`;
+  } else {
+    statusBox.textContent=message;
+  }
+  if(gameOver)hintText.textContent='Game over — start a new game or undo a shot.';
+  else if(isOnlineGame && currentPlayer !== localSeat)hintText.textContent=`Waiting for ${playerName(currentPlayer)} (Seat ${currentPlayer}) to take their turn. Right-drag to orbit, scroll to zoom.`;
+  else if(awaitingPocketCall)hintText.textContent='Click a pocket to CALL it before shooting at the 8-ball.';
+  else if(ballInHand && ballInHandBehindHeadString)hintText.textContent='Ball-in-hand BEHIND THE HEAD STRING — click a valid spot left of the head line.';
+  else if(ballInHand)hintText.textContent='Foul! Click a valid location on the felt to place the cue ball.';
+  else hintText.textContent='Drag backwards from the cue ball to aim and shoot. Press "Play Safety" to pass the turn after a legal shot. Right-drag to orbit. Scroll to zoom. Keys 1/2/3 switch views.';
+}
+function getOpponent(p){return (p%totalPlayers)+1;}
+function remainingBallsOfType(t){return balls.filter(b=>!b.pocketed&&b.type===t).length;}
+function isLegalFirstHit(ball,group){
+  if(isBreakShot)return ball.type!=='eight';
+  if(ball.type==='eight')return group!==null&&remainingBallsOfType(group)===0;
+  if(group===null)return true;
+  return ball.type===group;
+}
+function addHistory(message){enhanced.history.unshift({time:new Date().toLocaleTimeString(),message});enhanced.history=enhanced.history.slice(0,40);renderHistoryList();}
+
+/* ===== CALL POCKET ===== */
+function updatePocketRings(){
+  calledPocketRings.forEach((ring, idx) => {
+    if(awaitingPocketCall){ring.visible = true;ring.material.color.setHex(0xffc107);ring.material.opacity = 0.35 + Math.sin(performance.now()*0.005)*0.25;}
+    else if(calledPocket === idx){ring.visible = true;ring.material.color.setHex(0x00e676);ring.material.opacity = 0.65 + Math.sin(performance.now()*0.006)*0.25;}
+    else {ring.visible = false;}
+  });
+}
+function showPocketCallPrompt(){awaitingPocketCall=true;calledPocket=null;updateHUD(playerName(currentPlayer)+' must CALL A POCKET for the 8-ball');updatePocketRings();}
+function callPocket(idx){calledPocket=idx;awaitingPocketCall=false;updateHUD('Pocket called: '+POCKET_NAMES[idx]+' — now aim and shoot the 8-ball');updatePocketRings();}
+
+/* ===== FOUL HANDLING ===== */
+function registerFoul(player, reason){
+  sfxFoul();
+  playerFouls[player] = (playerFouls[player]||0) + 1;
+  const opp = getOpponent(player);
+  playerFouls[opp] = 0;
+  if(playerFouls[player] >= 3){
+    gameOver = true; sfxLose(); lastWinner = opp; showWin(opp);
+    addHistory(playerName(player)+' committed 3 consecutive fouls — loses the game!');
+    updateHUD(playerName(player)+' committed 3 consecutive fouls — '+playerName(opp)+' wins!');
+    syncUndoButton(); return true;
+  }
+  cueBall.pocketed=false;cueBall.falling=false;cueBall.fallY=ballRadiusWorld;cueBall.mesh.scale.setScalar(1);
+  cueBall.vx=0;cueBall.vy=0;cueBall.x=200;cueBall.y=TABLE_H/2;cueBall.resetSpin();cueBall.syncMesh(cueBall.x,cueBall.y);
+  ballInHand=true;
+  if(isBreakShot){ballInHandBehindHeadString=true;isBreakShot=false;addHistory('Break foul: '+reason+'. Ball-in-hand BEHIND THE HEAD STRING for '+playerName(opp));updateHUD('Break foul: '+reason+'. '+playerName(opp)+' has ball-in-hand BEHIND THE HEAD STRING.');}
+  else{ballInHandBehindHeadString=false;addHistory('Foul by '+playerName(player)+': '+reason);updateHUD('Foul: '+reason+'. '+playerName(opp)+' has ball-in-hand.');}
+  currentPlayer=opp;calledPocket=null;
+  return false;
+}
+
+/* ===== MAIN EVALUATE SHOT ===== */
+function evaluateShot(tracker){
+  const shooter=tracker.shooter,opp=getOpponent(shooter),shooterGroup=playerGroups[shooter],pocketed=tracker.pocketedThisShot;
+  const eightIdx=pocketed.findIndex(b=>b.type==='eight');
+  const eightPocketed=eightIdx>=0;
+  const eightBallRef=eightPocketed?pocketed[eightIdx]:null;
+  const eightFallPocket=eightBallRef?eightBallRef.fallPocketIndex:-1;
+  const cuePocketed=pocketed.some(b=>b.isCue);
+  const objectPocketed=pocketed.filter(b=>!b.isCue&&b.type!=='eight');
+  const hadClearedGroup=shooterGroup!==null&&remainingBallsOfType(shooterGroup)===0;
+  const wasOnEight=hadClearedGroup;
+
+  if(isBreakShot){
+    const isLegalBreak=tracker.firstBallHit&&!cuePocketed&&(objectPocketed.length>=1||tracker.railHitAfterContact);
+    if(!isLegalBreak){ if(registerFoul(shooter,'illegal break (no ball hit a rail or pocketed)'))return; isBreakShot=false; syncUndoButton(); maybeScheduleAITurn(); return; }
+    isBreakShot=false;ballInHandBehindHeadString=false;playerFouls[shooter]=0;
+    if(eightPocketed){
+      pocketed.splice(eightIdx,1);
+      let x=560;
+      while(x<TABLE_W-BALL_RADIUS&&balls.some(b=>b!==eightBallRef&&!b.pocketed&&Math.hypot(b.x-x,b.y-TABLE_H/2)<BALL_RADIUS*2))x+=4;
+      eightBallRef.pocketed=false;eightBallRef.falling=false;eightBallRef.fallY=ballRadiusWorld;eightBallRef.mesh.scale.setScalar(1);
+      eightBallRef.x=x;eightBallRef.y=TABLE_H/2;eightBallRef.vx=eightBallRef.vy=0;eightBallRef.syncMesh(x,TABLE_H/2);
+      updatePocketTray(); addHistory('8-ball on the break — respotted.');
+    }
+    if(cuePocketed){ if(registerFoul(shooter,'scratch on the break'))return; syncUndoButton(); maybeScheduleAITurn(); return; }
+    openTable=true;
+    enhanced.shotCount++;
+    addHistory(playerName(shooter)+' break — '+(objectPocketed.length?objectPocketed.length+' ball(s) pocketed':'no pocket'));
+    if(objectPocketed.length>0){
+      const first=objectPocketed[0];
+      if(first.type==='solid'||first.type==='stripe'){
+        playerGroups[shooter]=first.type;const otherGroup=first.type==='solid'?'stripe':'solid';
+        for(let i=1;i<=totalPlayers;i++)if(i!==shooter&&!playerGroups[i])playerGroups[i]=otherGroup;
+        openTable=false;
+        updateHUD(playerName(shooter)+' pocketed on the break and is '+formatGroup(first.type)+'. Continue.');
+      }
+    } else {currentPlayer=opp;updateHUD('Legal break — table is open. '+playerName(opp)+' to shoot.');}
+    syncUndoButton();maybeScheduleAITurn();return;
+  }
+
+  enhanced.shotCount++;
+
+  if(eightPocketed){
+    if(!wasOnEight){gameOver=true;sfxLose();lastWinner=opp;showWin(opp);addHistory(playerName(shooter)+' pocketed the 8-ball early — loss.');updateHUD(playerName(shooter)+' pocketed the 8-ball early — '+playerName(opp)+' wins!');syncUndoButton();return;}
+    let foulOnEight=false;
+    if(cuePocketed)foulOnEight=true;
+    else if(!tracker.firstBallHit)foulOnEight=true;
+    else if(!tracker.firstHitLegal)foulOnEight=true;
+    else if(objectPocketed.length===0&&!tracker.railHitAfterContact)foulOnEight=true;
+    if(foulOnEight){gameOver=true;sfxLose();lastWinner=opp;showWin(opp);addHistory(playerName(shooter)+' fouled while pocketing the 8-ball — loss.');updateHUD(playerName(shooter)+' fouled while pocketing the 8-ball — '+playerName(opp)+' wins!');syncUndoButton();return;}
+    if(calledPocket===null||eightFallPocket!==calledPocket){gameOver=true;sfxLose();lastWinner=opp;showWin(opp);addHistory(playerName(shooter)+' pocketed the 8-ball in the wrong pocket — loss.');updateHUD(playerName(shooter)+' pocketed the 8-ball in the wrong pocket — '+playerName(opp)+' wins!');syncUndoButton();return;}
+    gameOver=true;sfxWin();lastWinner=shooter;showWin(shooter);
+    addHistory(playerName(shooter)+' pocketed the 8-ball in the called '+POCKET_NAMES[calledPocket]+' — WIN.');
+    updateHUD(playerName(shooter)+' pocketed the 8-ball in the called '+POCKET_NAMES[calledPocket]+' — '+playerName(shooter)+' wins!');
+    syncUndoButton();return;
+  }
+
+  if(safetyRequested){
+    safetyRequested=false;
+    let foul=null;
+    if(cuePocketed)foul='Cue ball pocketed';
+    else if(!tracker.firstBallHit)foul='Cue ball missed all object balls';
+    else if(!tracker.firstHitLegal)foul='Wrong first ball hit';
+    else if(objectPocketed.length===0&&!tracker.railHitAfterContact)foul='No ball reached a rail after contact';
+    if(foul){if(!registerFoul(shooter,foul))maybeScheduleAITurn();return;}
+    currentPlayer=opp;addHistory(playerName(shooter)+' played a legal safety — turn passes.');
+    updateHUD(playerName(shooter)+' played a safety — '+playerName(opp)+' to play.');
+    syncUndoButton();maybeScheduleAITurn();return;
+  }
+
+  let assigned=false;
+  if(openTable&&objectPocketed.length>0&&!cuePocketed){
+    const first=objectPocketed[0];
+    if(first.type==='solid'||first.type==='stripe'){
+      playerGroups[shooter]=first.type;const otherGroup=first.type==='solid'?'stripe':'solid';
+      for(let i=1;i<=totalPlayers;i++)if(i!==shooter&&!playerGroups[i])playerGroups[i]=otherGroup;
+      assigned=true;openTable=false;
+    }
+  }
+  const activeGroup=playerGroups[shooter];
+  let foul=null;
+  if(cuePocketed)foul='Cue ball pocketed';
+  else if(!tracker.firstBallHit)foul='Cue ball missed all object balls';
+  else if(!tracker.firstHitLegal)foul='Wrong first ball hit';
+  else if(objectPocketed.length===0&&!tracker.railHitAfterContact)foul='No ball reached a rail after contact';
+  if(foul){if(!registerFoul(shooter,foul))maybeScheduleAITurn();return;}
+
+  playerFouls[shooter]=0;
+  const pocketedOwn=activeGroup?objectPocketed.some(b=>b.type===activeGroup):assigned;
+  const nowCleared=activeGroup&&remainingBallsOfType(activeGroup)===0;
+  const needCall=nowCleared&&pocketedOwn;
+
+  if(pocketedOwn){
+    if(needCall){
+      if(isSinglePlayerVsAI()&&shooter===2){calledPocket=chooseAIPocketForEight();awaitingPocketCall=false;updateHUD('AI cleared its group and called '+POCKET_NAMES[calledPocket]+' for the 8-ball.');}
+      else{updateHUD(playerName(shooter)+' cleared '+activeGroup+'s — CALL A POCKET for the 8-ball');showPocketCallPrompt();}
+    } else updateHUD('Nice shot! '+playerName(shooter)+' continues.');
+  } else {
+    currentPlayer=opp;
+    const oppGroup=playerGroups[opp];
+    const oppCleared=oppGroup&&remainingBallsOfType(oppGroup)===0;
+    if(oppCleared){
+      if(isSinglePlayerVsAI()&&opp===2){calledPocket=chooseAIPocketForEight();awaitingPocketCall=false;updateHUD('AI has cleared its group and called '+POCKET_NAMES[calledPocket]+'.');}
+      else{updateHUD(playerName(opp)+' to play — CALL A POCKET for the 8-ball');showPocketCallPrompt();}
+    } else updateHUD(playerName(opp)+' to play.');
+  }
+  updatePocketRings();syncUndoButton();maybeScheduleAITurn();
+}
+
+function showWin(winner){winTitle.textContent=playerName(winner)+' wins!';winSubtitle.textContent='Great game!';winOverlay.style.display='flex';for(let i=1;i<=totalPlayers;i++){const box=$('p'+i+'Box');if(box)box.classList.toggle('winner',i===winner);}}
+
+function resolveCollisions(){
+  const minDist=BALL_RADIUS*2;
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+    const b1=balls[i],b2=balls[j];if(b1.pocketed||b2.pocketed)continue;
+    const dx=b2.x-b1.x,dy=b2.y-b1.y,dist=Math.hypot(dx,dy);
+    if(dist<minDist&&dist>0){
+      let firstContact=false;
+      if(shotInProgress&&shotTracker&&!shotTracker.firstBallHit){
+        if(b1.isCue||b2.isCue){
+          const other=b1.isCue?b2:b1;
+          shotTracker.firstBallHit=other;
+          shotTracker.firstHitLegal=isLegalFirstHit(other,playerGroups[shotTracker.shooter]);
+          firstContact=true;sfxCueHit(.5);
+        }
+      }
+      const overlap=(minDist-dist)/2,nx=dx/dist,ny=dy/dist;
+      b1.x-=nx*overlap;b1.y-=ny*overlap;b2.x+=nx*overlap;b2.y+=ny*overlap;
+      const dvx=b2.vx-b1.vx,dvy=b2.vy-b1.vy,velAlongNormal=dvx*nx+dvy*ny;
+      if(velAlongNormal>0)continue;
+      const impulse=(-(1+RESTITUTION)*velAlongNormal)/2;
+      b1.vx-=impulse*nx;b1.vy-=impulse*ny;b2.vx+=impulse*nx;b2.vy+=impulse*ny;
+      if(b1.isCue||b2.isCue){
+        const cue=b1.isCue?b1:b2,tx=-ny,ty=nx;
+        cue.vx+=tx*cue.spinSide*.045;cue.vy+=ty*cue.spinSide*.045;
+        if(firstContact){cue.rollX=cue.lastDirX*cue.spinForward;cue.rollY=cue.lastDirY*cue.spinForward;cue.spinForward=0;}
+        else cue.spinForward*=.65;
+      }
+    }
+  }
+}
+function ballsStopped(){return balls.every(b=>{if(b.pocketed&&!b.falling)return true;if(b.pocketed&&b.falling)return false;return b.vx===0&&b.vy===0;});}
+function isValidCuePlacement(px,py){
+  if(px<BALL_RADIUS||px>TABLE_W-BALL_RADIUS||py<BALL_RADIUS||py>TABLE_H-BALL_RADIUS)return false;
+  if(ballInHandBehindHeadString && px > 200) return false;
+  for(const p of POCKETS)if(Math.hypot(px-p.x,py-p.y)<POCKET_RADIUS+BALL_RADIUS*.5)return false;
+  for(const b of balls){if(b.isCue||b.pocketed)continue;if(Math.hypot(px-b.x,py-b.y)<BALL_RADIUS*2+1)return false;}
+  return true;
+}
+
+/* ===== SHOT EXECUTION HELPER (LOCAL + NETWORK) ===== */
+function executeShotPhysics({vx,vy,spinForward,spinSide,shooter}){
+  capturePreShotSnapshot();
+  cueBall.vx=vx;cueBall.vy=vy;
+  cueBall.spinForward=spinForward;cueBall.spinSide=spinSide;
+  cueBall.rollX=0;cueBall.rollY=0;
+  shotInProgress=true;
+  shotTracker={shooter,firstBallHit:null,firstHitLegal:false,railHitAfterContact:false,pocketedThisShot:[]};
+  syncUndoButton();
+  sfxCueHit(Math.min(MAX_POWER,Math.hypot(vx,vy)));
+}
+function placeCueBallAt(px,py){
+  cueBall.x=px;cueBall.y=py;cueBall.vx=0;cueBall.vy=0;cueBall.pocketed=false;
+  cueBall.falling=false;cueBall.fallY=ballRadiusWorld;cueBall.mesh.scale.setScalar(1);
+  cueBall.resetSpin();cueBall.syncMesh(cueBall.x,cueBall.y);
+  ballInHand=false;ballInHandBehindHeadString=false;ghostBall.visible=false;
+  updateHUD(playerName(currentPlayer)+' to shoot.');
+}
+
+/* Input */
+const raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2();
+const feltPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-ballRadiusWorld),hitPoint=new THREE.Vector3();
+function raycastFelt(clientX,clientY){
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointerNDC.x=((clientX-rect.left)/rect.width)*2-1;
+  pointerNDC.y=-((clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointerNDC,camera);
+  const hit=raycaster.ray.intersectPlane(feltPlane,hitPoint);
+  if(!hit)return null;
+  return{x:toTableX(hit.x),y:toTableY(hit.z)};
+}
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!canLocalPhoneControl())return;
+  if(awaitingPocketCall){
+    const pt = raycastFelt(e.clientX, e.clientY);
+    if(!pt) return;
+    let nearest = -1, nearestDist = Infinity;
+    for(let i=0;i<POCKETS.length;i++){
+      const d = Math.hypot(pt.x-POCKETS[i].x, pt.y-POCKETS[i].y);
+      if(d < nearestDist){ nearestDist = d; nearest = i; }
+    }
+    if(nearest >= 0 && nearestDist < 90){
+      callPocket(nearest);
+      addHistory(playerName(currentPlayer)+' called pocket: '+POCKET_NAMES[nearest]);
+      broadcastNetMessage({type:'pocketCalled',pocketIndex:nearest,player:currentPlayer});
+    }
+    return;
+  }
+  const pt=raycastFelt(e.clientX,e.clientY);if(!pt)return;
+  if(ballInHand){
+    if(isValidCuePlacement(pt.x,pt.y)){
+      placeCueBallAt(pt.x,pt.y);
+      broadcastNetMessage({type:'placeCue',x:pt.x,y:pt.y,player:currentPlayer});
+    }
+    return;
+  }
+  if(!cueBall.pocketed&&Math.hypot(pt.x-cueBall.x,pt.y-cueBall.y)<48){isDraggingCue=true;cameraTransition=null;controls.enabled=false;aimPointTable=pt;renderer.domElement.setPointerCapture?.(e.pointerId);}
+});
+window.addEventListener('pointermove',e=>{
+  const pt=raycastFelt(e.clientX,e.clientY);if(!pt){ghostBall.visible=false;return;}
+  if(canLocalPhoneControl()&&ballInHand){
+    const valid=isValidCuePlacement(pt.x,pt.y);ghostBall.visible=true;
+    ghostBall.position.set(toWorldX(pt.x),ballRadiusWorld,toWorldZ(pt.y));
+    ghostBall.material.color.setHex(valid?0xffffff:0xe74c3c);
+  }else ghostBall.visible=false;
+  if(isDraggingCue)aimPointTable=pt;
+});
+function endCueDrag(e){
+  if(!isDraggingCue)return;
+  if(e && e.button!==undefined && e.button!==0)return;
+  isDraggingCue=false;controls.enabled=!enhanced.paused;
+  cueGroup.visible=false;aimLine.visible=false;deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;
+  setPowerGauge(0);
+  if(cueBall.pocketed||gameOver||enhanced.paused)return;
+  if(awaitingPocketCall){updateHUD('You must call a pocket first!');return;}
+  const dx=cueBall.x-aimPointTable.x,dy=cueBall.y-aimPointTable.y,dist=Math.hypot(dx,dy);
+  const power=Math.min(dist*POWER_SCALE,MAX_POWER);
+  if(dist>5){
+    const vx=(dx/dist)*power, vy=(dy/dist)*power;
+    const spinForward=tipY*power*.85, spinSide=tipX*power*.75;
+    executeShotPhysics({vx,vy,spinForward,spinSide,shooter:currentPlayer});
+    broadcastNetMessage({type:'shot',vx,vy,spinForward,spinSide,shooter:currentPlayer});
+  }
+}
+window.addEventListener('pointerup', endCueDrag);
+window.addEventListener('pointercancel', endCueDrag);
+window.addEventListener('touchend', (e)=>{ if(isDraggingCue) endCueDrag(e.changedTouches && e.changedTouches[0]); }, {passive:true});
+
+function updateCueVisuals(){
+  if(aiPhase === 'aiming' && cueBall && !cueBall.pocketed){
+    const dirX=aiAimDir.x, dirY=aiAimDir.y;
+    const tableYaw=Math.atan2(-dirY,dirX);
+    const origin=new THREE.Vector3(toWorldX(cueBall.x),ballRadiusWorld,toWorldZ(cueBall.y));
+    cueGroup.visible=true;cueGroup.position.copy(origin);cueGroup.rotation.set(0,tableYaw,0);
+    const pull=(aiAimPower/MAX_POWER)*0.9*WORLD_SCALE;
+    const tipOffset=-(ballRadiusWorld+.06+pull);
+    tipMesh.position.set(tipOffset,0,0);stickMesh.position.set(tipOffset-1.13,0,0);
+    const proj=computeAimProjection(cueBall.x,cueBall.y,dirX,dirY);
+    const segLen=Math.max(.1,Math.hypot(proj.endX-cueBall.x,proj.endY-cueBall.y)*WORLD_SCALE);
+    aimLine.visible=true;aimLine.position.copy(origin);aimLine.rotation.set(0,tableYaw,0);aimLine.scale.set(segLen/2.8,1,1);
+    if(proj.deflect){
+      impactRing.visible=true;impactRing.position.set(toWorldX(proj.endX),.009,toWorldZ(proj.endY));
+      const legal=isLegalFirstHit(proj.deflect.targetBall,playerGroups[currentPlayer]);
+      impactRing.material.color.setHex(legal?0x8fffd0:0xff6b6b);
+      const defStart=new THREE.Vector3(toWorldX(proj.deflect.targetX),ballRadiusWorld,toWorldZ(proj.deflect.targetY));
+      const defYaw=Math.atan2(-proj.deflect.dirY,proj.deflect.dirX);
+      deflectionLine.visible=true;deflectionLine.position.copy(defStart);deflectionLine.rotation.set(0,defYaw,0);deflectionLine.scale.set((proj.deflect.len*WORLD_SCALE)/1.2,1,1);
+      if(proj.tangent){
+        const tanStart=new THREE.Vector3(toWorldX(proj.tangent.startX),ballRadiusWorld,toWorldZ(proj.tangent.startY));
+        const tanYaw=Math.atan2(-proj.tangent.dirY,proj.tangent.dirX);
+        tangentLine.visible=true;tangentLine.position.copy(tanStart);tangentLine.rotation.set(0,tanYaw,0);tangentLine.scale.set((proj.tangent.len*WORLD_SCALE)/1.0,1,1);
+      }else tangentLine.visible=false;
+    }else{deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;}
+    return;
+  }
+
+  if(!isDraggingCue||gameOver||ballInHand||!ballsStopped()||cueBall.pocketed){
+    cueGroup.visible=false;aimLine.visible=false;deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;setPowerGauge(0);return;
+  }
+  const dx=cueBall.x-aimPointTable.x,dy=cueBall.y-aimPointTable.y,dist=Math.hypot(dx,dy);
+  if(dist<1e-4){setPowerGauge(0);return;}
+  const power=Math.min(dist*POWER_SCALE,MAX_POWER);setPowerGauge((power/MAX_POWER)*100);
+  const dirX=dx/dist,dirY=dy/dist,tableYaw=Math.atan2(-dirY,dirX);
+  const pull=Math.min(dist,MAX_POWER/POWER_SCALE)*WORLD_SCALE;
+  const origin=new THREE.Vector3(toWorldX(cueBall.x),ballRadiusWorld,toWorldZ(cueBall.y));
+  cueGroup.visible=true;cueGroup.position.copy(origin);cueGroup.rotation.set(0,tableYaw,0);
+  const tipOffset=-(ballRadiusWorld+.06+pull),lateral=-tipX*ballRadiusWorld*.45,vertical=tipY*ballRadiusWorld*.45;
+  tipMesh.position.set(tipOffset,vertical,lateral);stickMesh.position.set(tipOffset-1.13,vertical,lateral);
+  const proj=computeAimProjection(cueBall.x,cueBall.y,dirX,dirY);
+  const segLen=Math.max(.1,Math.hypot(proj.endX-cueBall.x,proj.endY-cueBall.y)*WORLD_SCALE);
+  aimLine.visible=true;aimLine.position.copy(origin);aimLine.rotation.set(0,tableYaw,0);aimLine.scale.set(segLen/2.8,1,1);
+  if(proj.deflect){
+    impactRing.visible=true;impactRing.position.set(toWorldX(proj.endX),.009,toWorldZ(proj.endY));
+    const legal=isLegalFirstHit(proj.deflect.targetBall,playerGroups[currentPlayer]);
+    impactRing.material.color.setHex(legal?0x8fffd0:0xff6b6b);
+    const defStart=new THREE.Vector3(toWorldX(proj.deflect.targetX),ballRadiusWorld,toWorldZ(proj.deflect.targetY));
+    const defYaw=Math.atan2(-proj.deflect.dirY,proj.deflect.dirX);
+    deflectionLine.visible=true;deflectionLine.position.copy(defStart);deflectionLine.rotation.set(0,defYaw,0);deflectionLine.scale.set((proj.deflect.len*WORLD_SCALE)/1.2,1,1);
+    if(proj.tangent){
+      const tanStart=new THREE.Vector3(toWorldX(proj.tangent.startX),ballRadiusWorld,toWorldZ(proj.tangent.startY));
+      const tanYaw=Math.atan2(-proj.tangent.dirY,proj.tangent.dirX);
+      tangentLine.visible=true;tangentLine.position.copy(tanStart);tangentLine.rotation.set(0,tanYaw,0);tangentLine.scale.set((proj.tangent.len*WORLD_SCALE)/1.0,1,1);
+    }else tangentLine.visible=false;
+  }else{deflectionLine.visible=false;tangentLine.visible=false;impactRing.visible=false;}
+}
+
+/* AI */
+function pathClear(x1,y1,x2,y2,skip){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;return balls.every(b=>{if(b.isCue||b.pocketed||b===skip)return true;const t=Math.max(0,Math.min(1,((b.x-x1)*dx+(b.y-y1)*dy)/l2));return Math.hypot(b.x-x1-t*dx,b.y-y1-t*dy)>=BALL_RADIUS*2;});}
+function chooseAITarget(){
+  const group=playerGroups[currentPlayer];let list=balls.filter(b=>!b.pocketed&&!b.isCue&&(group===null?b.type!=='eight':b.type===group));
+  if(!list.length)list=balls.filter(b=>!b.pocketed&&b.type==='eight');
+  let best=null,bestScore=Infinity;
+  for(const b of list)for(let pi=0;pi<POCKETS.length;pi++){
+    const p=POCKETS[pi];
+    const al=Math.hypot(p.x-b.x,p.y-b.y)||1,ux=(p.x-b.x)/al,uy=(p.y-b.y)/al;
+    const x=b.x-ux*BALL_RADIUS*2,y=b.y-uy*BALL_RADIUS*2,cd=Math.hypot(x-cueBall.x,y-cueBall.y)||1;
+    const cut=((x-cueBall.x)*ux+(y-cueBall.y)*uy)/cd;if(cut<.25)continue;
+    let score=cd+al+(1-cut)*500;
+    if(!pathClear(cueBall.x,cueBall.y,x,y,b)||!pathClear(b.x,b.y,p.x,p.y,b))score+=2000;
+    if(score<bestScore){bestScore=score;best={x,y,power:Math.min(19,6+(cd+al/cut)*.014),pocketIndex:pi};}
+  }
+  return best||(list[0]&&{x:list[0].x,y:list[0].y,power:12,pocketIndex:0});
+}
+function chooseAIPocketForEight(){
+  const eight=balls.find(b=>b.type==='eight'&&!b.pocketed);
+  if(!eight)return 0;
+  let bestIdx=0,bestScore=Infinity;
+  for(let i=0;i<POCKETS.length;i++){
+    const p=POCKETS[i];
+    const dist=Math.hypot(p.x-eight.x,p.y-eight.y);
+    let score=dist;
+    if(!pathClear(cueBall.x,cueBall.y,eight.x,eight.y,eight))score+=500;
+    if(!pathClear(eight.x,eight.y,p.x,p.y,eight))score+=500;
+    if(score<bestScore){bestScore=score;bestIdx=i;}
+  }
+  return bestIdx;
+}
+function placeAICueBall(){if(!ballInHand)return null;const candidates=[{x:200,y:TABLE_H/2},{x:180,y:TABLE_H*.3},{x:180,y:TABLE_H*.7},{x:260,y:TABLE_H/2},{x:400,y:TABLE_H/2}];for(const pt of candidates){if(isValidCuePlacement(pt.x,pt.y)){cueBall.x=pt.x;cueBall.y=pt.y;cueBall.vx=0;cueBall.vy=0;cueBall.pocketed=false;cueBall.falling=false;cueBall.fallY=ballRadiusWorld;cueBall.mesh.scale.setScalar(1);cueBall.resetSpin();cueBall.syncMesh(cueBall.x,cueBall.y);ballInHand=false;ballInHandBehindHeadString=false;return pt;}}ballInHand=false;ballInHandBehindHeadString=false;return null;}
+
+function maybeScheduleAITurn(){
+  const shouldAI = !gameOver && isSinglePlayerVsAI() && currentPlayer === 2;
+  if(shouldAI && aiPhase === 'idle'){
+    isAITurn = true; aiPhase = 'thinking'; aiWait = 1.0; aiPhaseTimer = 0;
+  } else if(!shouldAI){
+    isAITurn = false; aiPhase = 'idle';
+  }
+}
+function startAIAiming(){
+  if(gameOver||enhanced.paused||currentPlayer!==2||!ballsStopped()||!isSinglePlayerVsAI())return;
+  capturePreShotSnapshot();
+  if(ballInHand){
+    const pt = placeAICueBall();
+    if(pt){
+      ghostBall.visible = true;
+      ghostBall.position.set(toWorldX(pt.x), ballRadiusWorld, toWorldZ(pt.y));
+      ghostBall.material.color.setHex(0x8fffd0);
+      aiPhaseTimer = 0.4;
+      updateHUD('AI is placing the cue ball...');
+      return;
+    }
+  }
+  const t = chooseAITarget() || {x:TABLE_W, y:TABLE_H/2, power:12, pocketIndex:0};
+  const error = {easy:.25, normal:.12, hard:.02}[aiDifficulty];
+  const a = Math.atan2(t.y-cueBall.y, t.x-cueBall.x) + (Math.random()-.5)*error;
+  aiAimDir.x = Math.cos(a); aiAimDir.y = Math.sin(a);
+  aiAimPower = t.power;
+  aiAimPoint.x = cueBall.x - aiAimDir.x * 100;
+  aiAimPoint.y = cueBall.y - aiAimDir.y * 100;
+  aiPhase = 'aiming'; aiPhaseTimer = 0.9;
+  updateHUD('AI is aiming...');
+}
+function fireAIShot(){
+  if(gameOver||enhanced.paused||currentPlayer!==2||!ballsStopped()||!isSinglePlayerVsAI())return;
+  cueBall.vx = aiAimDir.x * aiAimPower;
+  cueBall.vy = aiAimDir.y * aiAimPower;
+  cueBall.spinForward = cueBall.spinSide = 0;
+  cueBall.rollX = cueBall.rollY = 0;
+  shotInProgress = true;
+  shotTracker = {shooter:currentPlayer,firstBallHit:null,firstHitLegal:false,railHitAfterContact:false,pocketedThisShot:[]};
+  isAITurn = false; aiPhase = 'idle';
+  syncUndoButton(); updateHUD('AI shoots!'); sfxCueHit(aiAimPower);
+  ghostBall.visible = false;
+}
+function tickAI(dt){
+  if(gameOver || enhanced.paused || !isSinglePlayerVsAI()) return;
+  if(aiPhase === 'thinking'){ aiPhaseTimer -= dt; if(aiPhaseTimer <= 0) startAIAiming(); return; }
+  if(aiPhase === 'aiming'){ aiPhaseTimer -= dt; if(aiPhaseTimer <= 0) fireAIShot(); return; }
+}
+
+/* Spin pad */
+function describeSpin(tx,ty){const p=[];if(ty>.14)p.push('Follow');else if(ty<-.14)p.push('Draw');if(tx>.14)p.push('Right English');else if(tx<-.14)p.push('Left English');return p.length?p.join(' + '):'None';}
+function drawTipPad(){const w=tipPad.width,h=tipPad.height,cx=w/2,cy=h/2,r=w/2-2;tipCtx.clearRect(0,0,w,h);const grad=tipCtx.createRadialGradient(cx-5,cy-5,3,cx,cy,r);grad.addColorStop(0,'#fff');grad.addColorStop(1,'#cfd6dc');tipCtx.beginPath();tipCtx.arc(cx,cy,r,0,Math.PI*2);tipCtx.fillStyle=grad;tipCtx.fill();tipCtx.strokeStyle='#555';tipCtx.lineWidth=1.5;tipCtx.stroke();tipCtx.strokeStyle='#0004';tipCtx.lineWidth=1;tipCtx.beginPath();tipCtx.moveTo(cx-r+4,cy);tipCtx.lineTo(cx+r-4,cy);tipCtx.moveTo(cx,cy-r+4);tipCtx.lineTo(cx,cy+r-4);tipCtx.stroke();const offset=r*.78;tipCtx.beginPath();tipCtx.arc(cx+tipX*offset,cy-tipY*offset,4.5,0,Math.PI*2);tipCtx.fillStyle='#e74c3c';tipCtx.fill();tipCtx.strokeStyle='#fff';tipCtx.lineWidth=1.2;tipCtx.stroke();spinLabel.innerHTML=`Tip: (${tipX.toFixed(2)}, ${tipY.toFixed(2)})<br>${describeSpin(tipX,tipY)}`;}
+function setTipFromClientPos(x,y){const rect=tipPad.getBoundingClientRect(),cx=rect.width/2,cy=rect.height/2,maxR=(rect.width/2-2)*.78;let nx=(x-rect.left-cx)/maxR,ny=-(y-rect.top-cy)/maxR;const mag=Math.hypot(nx,ny);if(mag>.78){nx=nx/mag*.78;ny=ny/mag*.78;}tipX=Number(nx.toFixed(2));tipY=Number(ny.toFixed(2));drawTipPad();}
+tipPad.addEventListener('pointerdown',e=>{e.stopPropagation();draggingTip=true;tipPad.setPointerCapture?.(e.pointerId);setTipFromClientPos(e.clientX,e.clientY);});
+tipPad.addEventListener('pointermove',e=>{if(draggingTip)setTipFromClientPos(e.clientX,e.clientY);});
+function endTipDrag(e){draggingTip=false;if(e && tipPad.hasPointerCapture?.(e.pointerId))tipPad.releasePointerCapture(e.pointerId);}
+tipPad.addEventListener('pointerup',endTipDrag);
+tipPad.addEventListener('pointercancel',endTipDrag);
+tipPad.addEventListener('touchend',(e)=>{ if(draggingTip && e.changedTouches[0]) setTipFromClientPos(e.changedTouches[0].clientX,e.changedTouches[0].clientY); draggingTip=false; }, {passive:true});
+centerTipBtn.addEventListener('click',()=>{tipX=0;tipY=0;drawTipPad();});
+
+/* Pause */
+function setPaused(value){enhanced.paused=!!value;pauseCurtain.style.display=enhanced.paused?'flex':'none';pauseBtn.textContent=enhanced.paused?'Resume':'Pause';controls.enabled=!enhanced.paused&&!isDraggingCue;syncUndoButton();}
+pauseBtn.addEventListener('click',()=>setPaused(!enhanced.paused));
+
+/* History */
+$('historyBtn').addEventListener('click',()=>{const open=historyPanel.hidden;historyPanel.hidden=!open;$('historyBtn').setAttribute('aria-expanded',String(open));});
+$('clearHistoryBtn').addEventListener('click',()=>{enhanced.history=[];renderHistoryList();});
+for(let s=1;s<=MAX_SEATS;s++){
+  $('pname'+s).addEventListener('change',()=>{
+    refreshPlayerLabels();
+    if(isOnlineGame && isRoomHost){
+      const slot = lobbySeats.find(x=>x.seat===s);
+      if(slot) slot.name = $('pname'+s).value.trim() || ('Player '+s);
+      broadcastLobbyRoster();
+    }
+  });
+}
+volumeControl.addEventListener('input',()=>{volume=Number(volumeControl.value)/100;if(masterGain)masterGain.gain.value=volume;});
+
+/* Save / load & State Export/Import */
+function exportFullGameState(){
+  return {
+    version:1,
+    selectedCount:parseInt(playerCountSelect.value,10),
+    totalPlayers,
+    currentPlayer,
+    playerGroups:{...playerGroups},
+    gameOver,
+    winner:lastWinner,
+    ballInHand,
+    ballInHandBehindHeadString,
+    tipX,
+    tipY,
+    calledPocket,
+    isBreakShot,
+    openTable,
+    playerFouls:{...playerFouls},
+    cameraPreset:activeCameraPreset,
+    elapsed:enhanced.elapsed,
+    history:enhanced.history.map(h=>({...h})),
+    shotCount:enhanced.shotCount,
+    hudText:statusBox.textContent,
+    names:[1,2,3,4,5].map(i=>$('pname'+i).value),
+    balls:balls.map(b=>({
+      x:b.x,y:b.y,vx:b.vx,vy:b.vy,num:b.num,isCue:b.isCue,
+      pocketed:b.pocketed,spinForward:b.spinForward,spinSide:b.spinSide,
+      lastDirX:b.lastDirX,lastDirY:b.lastDirY
+    }))
+  };
+}
+function applyGameState(data,{resetUndo=false}={}){
+  if(!data || !Array.isArray(data.balls)) throw new Error('Invalid game state');
+  totalPlayers = Math.min(MAX_SEATS, Math.max(2, data.totalPlayers || 2));
+  if(data.selectedCount) playerCountSelect.value = String(data.selectedCount);
+  else playerCountSelect.value = String(totalPlayers);
+  if(Array.isArray(data.names)){
+    for(let i=1;i<=MAX_SEATS;i++){
+      if(typeof data.names[i-1]==='string') $('pname'+i).value = data.names[i-1];
+    }
+  }
+  currentPlayer = data.currentPlayer || 1;
+  playerGroups = data.playerGroups ? {...data.playerGroups} : {};
+  gameOver = !!data.gameOver;
+  lastWinner = data.winner ?? null;
+  ballInHand = !!data.ballInHand;
+  calledPocket = data.calledPocket ?? null;
+  isBreakShot = data.isBreakShot ?? false;
+  openTable = data.openTable ?? false;
+  playerFouls = data.playerFouls ? {...data.playerFouls} : {};
+  safetyRequested = false;
+  awaitingPocketCall = false;
+  ballInHandBehindHeadString = !!data.ballInHandBehindHeadString;
+  clearBalls();
+  for(const b of data.balls){
+    const spec = b.isCue ? null : BALL_SPECS.find(s=>s.num===b.num);
+    const obj = new Ball(b.x,b.y,spec,!!b.isCue);
+    obj.vx=b.vx||0; obj.vy=b.vy||0; obj.pocketed=!!b.pocketed;
+    obj.spinForward=b.spinForward||0; obj.spinSide=b.spinSide||0;
+    obj.lastDirX=b.lastDirX??1; obj.lastDirY=b.lastDirY??0;
+    obj.mesh.visible = !obj.pocketed;
+    balls.push(obj);
+    if(obj.isCue) cueBall = obj;
+  }
+  tipX = data.tipX || 0;
+  tipY = data.tipY || 0;
+  enhanced.elapsed = data.elapsed || 0;
+  enhanced.history = Array.isArray(data.history) ? data.history.map(h=>({...h})) : [];
+  enhanced.shotCount = data.shotCount || enhanced.history.length;
+  if(resetUndo) undoStack = [];
+  renderHistoryList();
+  updatePocketTray();
+  drawTipPad();
+  buildPlayerHUD();
+  refreshPlayerLabels();
+  setPowerGauge(0);
+  if(data.cameraPreset && CAMERA_PRESETS[data.cameraPreset]) applyCameraPreset(data.cameraPreset,true);
+  shotInProgress = false;
+  shotTracker = null;
+  isAITurn = false;
+  shotLeft = 0;
+  aiPhase = 'idle';
+  if(data.hudText) updateHUD(data.hudText);
+  if(gameOver){
+    if(lastWinner) showWin(lastWinner);
+    else winOverlay.style.display='flex';
+  } else {
+    winOverlay.style.display='none';
+  }
+  updatePocketRings();
+  syncUndoButton();
+  maybeScheduleAITurn();
+}
+
+function saveGame(){
+  if(shotInProgress||!ballsStopped()){statusBox.textContent='Wait until all balls stop before saving.';return;}
+  localStorage.setItem('pool8ball-save-v1',JSON.stringify(exportFullGameState()));
+  statusBox.textContent='Game saved on this device.';
+}
+function loadGame(){
+  const raw=localStorage.getItem('pool8ball-save-v1');if(!raw){statusBox.textContent='No saved game found on this device.';return;}
+  try{
+    const data=JSON.parse(raw);if(data.version!==1||!Array.isArray(data.balls))throw new Error('Unsupported save');
+    applyGameState(data,{resetUndo:true});
+    updateHUD('Saved game restored.');
+    if(isOnlineGame && isRoomHost){
+      broadcastNetMessage({type:'stateSync',state:exportFullGameState()});
+    }
+  }catch(error){statusBox.textContent='Could not load the saved game.';console.error(error);}
+}
+$('saveBtn').addEventListener('click',saveGame);
+$('loadBtn').addEventListener('click',loadGame);
+
+/* ================= MULTI-PHONE PEERJS LOBBY & SYNC ================= */
+const SAVED_NAME_KEY = 'pool8ball-player-name-v1';
+loginNameInput.value = localStorage.getItem(SAVED_NAME_KEY) || '';
+
+/* ============================================================
+   DENIO TECHNOLOGIES — payment rule
+   1 vs AI → free
+   2–5 players → KSh 10 one-time access required
+   ============================================================ */
+const API_BASE_URL = 'https://denio-pool-backend-1.onrender.com';
+
+const accessPhone = $('accessPhone');
+const accessPayBtn = $('accessPayBtn');
+const accessStatus = $('accessStatus');
+let hasGameAccess = false;
+let accessChecking = false;
+
+function needsPaymentForCurrentMode(){
+  const mode = parseInt(lobbyPlayerMode.value, 10) || 2;
+  return mode >= 2;
+}
+
+function refreshPaymentPanel(){
+  const paid = needsPaymentForCurrentMode();
+  if (paid) {
+    paymentPanel.classList.remove('free-mode');
+    paymentPriceLine.textContent = 'One-Time Game Access: KSh 10';
+    paymentDesc.textContent = 'Pay once to unlock game access for the account linked to your M-Pesa number. Required for 2–5 player modes.';
+    phoneLabel.style.display = '';
+    accessPayBtn.style.display = '';
+    accessStatus.textContent = hasGameAccess
+      ? 'Game access confirmed — you can host, join, or start a local multiplayer game.'
+      : 'Game access must be confirmed before hosting, joining, or playing with 2+ players.';
+    accessStatus.style.color = hasGameAccess ? '#8fffd0' : '#ffd28a';
+  } else {
+    paymentPanel.classList.add('free-mode');
+    paymentPriceLine.textContent = '1 vs AI — FREE';
+    paymentDesc.textContent = 'Playing against the AI is free. No payment or M-Pesa number is needed. Switch to 2–5 players to host or join multiplayer.';
+    phoneLabel.style.display = 'none';
+    accessPayBtn.style.display = 'none';
+    accessStatus.textContent = '1 vs AI is free — no payment required. Click "Play on This Device" to start.';
+    accessStatus.style.color = '#9cf7dc';
+  }
+}
+
+function normalizeKenyanPhone(value){
+  let phone = String(value || '').replace(/[\s\-()]/g, '');
+  if(phone.startsWith('+254')) phone = phone.slice(1);
+  if(phone.startsWith('254')) { /* already good */ }
+  else if(phone.startsWith('0')) phone = '254' + phone.slice(1);
+  else if(phone.startsWith('7') || phone.startsWith('1')) phone = '254' + phone;
+  return /^254[17]\d{8}$/.test(phone) ? phone : null;
+}
+
+function setAccessStatus(msg, ok){
+  accessStatus.textContent = msg;
+  accessStatus.style.color = ok === false ? '#ff6b6b' : '#8fffd0';
+}
+
+async function apiFetch(path, options){
+  const url = API_BASE_URL.replace(/\/+$/, '') + path;
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch (e) {
+    throw new Error('Network error reaching payment server. Check your connection.');
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    throw new Error(data.message || data.error || ('Server error ' + res.status));
+  }
+  return data;
+}
+
+async function checkGameAccess(phone){
+  const data = await apiFetch(`/api/access/status?phone=${encodeURIComponent(phone)}`);
+  hasGameAccess =
+    data.hasAccess === true ||
+    data.access === true ||
+    data.allowed === true ||
+    data.status === 'ACTIVE' ||
+    data.status === 'PAID';
+  return hasGameAccess;
+}
+
+async function requireGameAccess(){
+  if (!needsPaymentForCurrentMode()) {
+    return true;
+  }
+  const phone = normalizeKenyanPhone(accessPhone.value);
+  if (!phone) {
+    loginOverlay.classList.remove('hidden');
+    setAccessStatus('Enter your M-Pesa phone number and confirm your KSh 10 access first.', false);
+    return false;
+  }
+  try {
+    setAccessStatus('Verifying your game access...', true);
+    const allowed = await checkGameAccess(phone);
+    if (!allowed) {
+      setAccessStatus('Game access is not active. Complete the KSh 10 payment first.', false);
+      loginOverlay.classList.remove('hidden');
+      return false;
+    }
+    setAccessStatus('Game access confirmed.', true);
+    return true;
+  } catch (error) {
+    hasGameAccess = false;
+    setAccessStatus(error.message || 'Could not verify access. Try again.', false);
+    loginOverlay.classList.remove('hidden');
+    return false;
+  }
+}
+
+async function waitForPayment(paymentToken){
+  for (let attempt = 0; attempt < 60; attempt++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try {
+      const result = await apiFetch(`/api/payments/${encodeURIComponent(paymentToken)}`);
+      const st = String(result.status || '').toUpperCase();
+      if (st === 'SUCCESS' || st === 'COMPLETED' || st === 'PAID') return true;
+      if (st === 'FAILED' || st === 'CANCELLED' || st === 'CANCELED') {
+        throw new Error('Payment was not completed. You can try again.');
+      }
+      setAccessStatus(`Waiting for M-Pesa confirmation... (${attempt * 3}s)`, true);
+    } catch (e) {
+      if (attempt === 59) throw e;
+    }
+  }
+  throw new Error('Payment confirmation is taking longer than expected. Check access again shortly.');
+}
+
+accessPayBtn.addEventListener('click', async () => {
+  if (accessChecking) return;
+  const phone = normalizeKenyanPhone(accessPhone.value);
+  if (!phone) {
+    setAccessStatus('Enter a valid Kenyan M-Pesa number, e.g. 07XXXXXXXX.', false);
+    return;
+  }
+  accessChecking = true;
+  accessPayBtn.disabled = true;
+  try {
+    setAccessStatus('Checking whether this number already has access...', true);
+    if (await checkGameAccess(phone)) {
+      setAccessStatus('Your one-time game access is already active.', true);
+      return;
+    }
+
+    setAccessStatus('Requesting the KSh 10 M-Pesa payment...', true);
+    const payment = await apiFetch('/api/access/pay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone,
+        name: (loginNameInput.value || '').trim().slice(0, 18)
+      })
+    });
+
+    const paymentToken =
+      payment.paymentToken || payment.token || payment.checkoutRequestId || payment.id;
+    if (!paymentToken) {
+      throw new Error('Server did not return a payment token. Check the backend /api/access/pay response.');
+    }
+
+    setAccessStatus('Check your phone and approve the M-Pesa prompt. Waiting for verified confirmation...', true);
+    await waitForPayment(paymentToken);
+
+    if (!(await checkGameAccess(phone))) {
+      throw new Error('Payment was received but access is not yet active. Please check again shortly.');
+    }
+    setAccessStatus('Payment confirmed. Your game access is now active.', true);
+  } catch (error) {
+    setAccessStatus(error.message || 'Payment could not be completed.', false);
+  } finally {
+    accessChecking = false;
+    accessPayBtn.disabled = false;
+  }
+});
+
+function normalizeRoomCode(raw){
+  return (raw || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+}
+function generateRoomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='P';
+  for(let i=0;i<5;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+function peerIdFromRoom(code){
+  return 'pool8ball-v1-' + code;
+}
+
+function renderLobbyRoster(){
+  const maxP = parseInt(lobbyPlayerMode.value,10) || 2;
+  lobbyRoster.innerHTML='';
+  for(let s=1;s<=MAX_SEATS;s++){
+    const entry = lobbySeats.find(x=>x.seat===s);
+    const activeSeat = s <= maxP;
+    const row = document.createElement('div');
+    row.className = 'lobby-slot';
+    const label = entry ? entry.name : (activeSeat ? 'Open Seat' : 'Unused Seat');
+    const badgeText = entry ? (entry.isHost ? 'Host' : (entry.seat===localSeat ? 'You' : 'Joined')) : (activeSeat ? 'Waiting' : 'Off');
+    row.innerHTML = `<span><strong>Seat ${s}:</strong> ${label}</span><span class="tag">${badgeText}</span>`;
+    lobbyRoster.appendChild(row);
+  }
+  if(isRoomHost){
+    launchMatchBtn.style.display = 'block';
+    launchMatchBtn.textContent = lobbySeats.length >= 2
+      ? `Start Match (${lobbySeats.length} Phones Ready)`
+      : 'Start Match (or Wait for More Phones)';
+  } else {
+    launchMatchBtn.style.display = 'none';
+  }
+}
+
+function syncNamesFromRoster(){
+  const maxP = parseInt(lobbyPlayerMode.value,10) || 2;
+  totalPlayers = maxP === 1 ? 2 : maxP;
+  playerCountSelect.value = String(maxP);
+  for(let s=1;s<=MAX_SEATS;s++){
+    const slot = lobbySeats.find(x=>x.seat===s);
+    if(slot) $('pname'+s).value = slot.name;
+    else if(s <= totalPlayers) $('pname'+s).value = 'Player '+s;
+  }
+  refreshPlayerLabels();
+}
+
+function broadcastLobbyRoster(){
+  if(!isRoomHost) return;
+  syncNamesFromRoster();
+  const payload = {
+    type:'roster',
+    roomCode:currentRoomCode,
+    totalPlayers,
+    seats:lobbySeats.map(x=>({seat:x.seat,name:x.name,isHost:!!x.isHost}))
+  };
+  for(const conn of peerConnections.values()){
+    if(conn.open) conn.send(payload);
+  }
+  renderLobbyRoster();
+}
+
+function sendToHost(payload){
+  if(hostConn && hostConn.open){
+    hostConn.send(payload);
+  }
+}
+
+function broadcastNetMessage(payload){
+  if(!isOnlineGame) return;
+  if(isRoomHost){
+    for(const conn of peerConnections.values()){
+      if(conn.open) conn.send(payload);
+    }
+  } else {
+    sendToHost(payload);
+  }
+}
+
+function cleanupPeer(){
+  for(const conn of peerConnections.values()){
+    try{conn.close();}catch(e){}
+  }
+  peerConnections.clear();
+  if(hostConn){
+    try{hostConn.close();}catch(e){}
+    hostConn=null;
+  }
+  if(peer){
+    try{peer.destroy();}catch(e){}
+    peer=null;
+  }
+  isOnlineGame=false; isRoomHost=false; localSeat=1; currentRoomCode='';
+  lobbySeats=[]; lobbyReady=false;
+}
+
+function handleIncomingData(data, conn){
+  if(!data || typeof data !== 'object') return;
+
+  if(isRoomHost){
+    if(data.type === 'joinRequest'){
+      const maxP = parseInt(lobbyPlayerMode.value,10) || 2;
+      const existing = lobbySeats.find(x=>x.peerId===conn.peer);
+      if(existing){
+        existing.name = (data.name || existing.name).slice(0,18);
+        conn.send({type:'assignedSeat',seat:existing.seat,roomCode:currentRoomCode});
+        broadcastLobbyRoster();
+        return;
+      }
+      let freeSeat = null;
+      for(let s=2;s<=maxP;s++){
+        if(!lobbySeats.some(x=>x.seat===s)){ freeSeat=s; break; }
+      }
+      if(!freeSeat){
+        conn.send({type:'roomFull'});
+        return;
+      }
+      const cleanName = (data.name || ('Player '+freeSeat)).trim().slice(0,18) || ('Player '+freeSeat);
+      lobbySeats.push({seat:freeSeat,name:cleanName,peerId:conn.peer,isHost:false});
+      lobbySeats.sort((a,b)=>a.seat-b.seat);
+      lobbyStatus.textContent = `${cleanName} joined seat ${freeSeat}.`;
+      conn.send({type:'assignedSeat',seat:freeSeat,roomCode:currentRoomCode,totalPlayers:maxP});
+      broadcastLobbyRoster();
+      return;
+    }
+
+    if(data.type === 'shot'){
+      executeShotPhysics(data);
+      broadcastNetMessage(data);
+      return;
+    }
+    if(data.type === 'placeCue'){
+      placeCueBallAt(data.x,data.y);
+      broadcastNetMessage(data);
+      return;
+    }
+    if(data.type === 'pocketCalled'){
+      callPocket(data.pocketIndex);
+      broadcastNetMessage(data);
+      return;
+    }
+    if(data.type === 'safetyDeclared'){
+      safetyRequested = true;
+      updateHUD(playerName(data.player)+' declared SAFETY — take your shot');
+      broadcastNetMessage(data);
+      return;
+    }
+    return;
+  }
+
+  if(data.type === 'assignedSeat'){
+    localSeat = data.seat;
+    currentRoomCode = data.roomCode || currentRoomCode;
+    lobbyStatus.textContent = `Joined room ${currentRoomCode} as seat ${localSeat}.`;
+    return;
+  }
+  if(data.type === 'roomFull'){
+    lobbyStatus.textContent = 'Room is full.';
+    cleanupPeer();
+    renderLobbyRoster();
+    return;
+  }
+  if(data.type === 'roster'){
+    currentRoomCode = data.roomCode || currentRoomCode;
+    totalPlayers = data.totalPlayers || totalPlayers;
+    playerCountSelect.value = String(totalPlayers);
+    lobbySeats = Array.isArray(data.seats) ? data.seats.map(x=>({...x})) : [];
+    syncNamesFromRoster();
+    renderLobbyRoster();
+    return;
+  }
+  if(data.type === 'stateSync'){
+    try{ applyGameState(data.state, {resetUndo:false}); }catch(e){ console.error(e); }
+    return;
+  }
+  if(data.type === 'shot'){
+    executeShotPhysics(data);
+    return;
+  }
+  if(data.type === 'placeCue'){
+    placeCueBallAt(data.x,data.y);
+    return;
+  }
+  if(data.type === 'pocketCalled'){
+    callPocket(data.pocketIndex);
+    return;
+  }
+  if(data.type === 'safetyDeclared'){
+    safetyRequested = true;
+    updateHUD(playerName(data.player)+' declared SAFETY — take your shot');
+    return;
+  }
+  if(data.type === 'startMatch'){
+    initGame({skipNetBroadcast:true});
+    loginOverlay.classList.add('hidden');
+    return;
+  }
+}
+
+function bindHostConnection(conn){
+  peerConnections.set(conn.peer, conn);
+  conn.on('data', data => handleIncomingData(data, conn));
+  conn.on('close', ()=>{
+    peerConnections.delete(conn.peer);
+    const before = lobbySeats.length;
+    lobbySeats = lobbySeats.filter(x=>x.peerId!==conn.peer);
+    if(lobbySeats.length !== before){
+      lobbyStatus.textContent = 'A player disconnected.';
+      broadcastLobbyRoster();
+    }
+  });
+  conn.on('error', e => console.error('Peer connection error', e));
+}
+
+function hostRoom(roomCode){
+  cleanupPeer();
+  isOnlineGame = true; isRoomHost = true; localSeat = 1;
+  currentRoomCode = roomCode;
+  const myName = (loginNameInput.value || 'Host').trim().slice(0,18);
+  localStorage.setItem(SAVED_NAME_KEY, myName);
+  lobbySeats = [{ seat:1, name:myName, peerId:null, isHost:true }];
+  $('pname1').value = myName;
+  syncNamesFromRoster();
+  renderLobbyRoster();
+
+  peer = new Peer(peerIdFromRoom(roomCode), { debug: 1 });
+  peer.on('open', id=>{
+    lobbyStatus.textContent = `Room ${roomCode} hosted. Share code: ${roomCode}`;
+    lobbyReady = true;
+  });
+  peer.on('connection', conn=>{
+    bindHostConnection(conn);
+  });
+  peer.on('error', err=>{
+    lobbyStatus.textContent = 'Host error: ' + (err.type || err.message || 'unknown');
+  });
+}
+
+function joinRoom(roomCode){
+  cleanupPeer();
+  isOnlineGame = true; isRoomHost = false;
+  currentRoomCode = roomCode;
+  const myName = (loginNameInput.value || 'Player').trim().slice(0,18);
+  localStorage.setItem(SAVED_NAME_KEY, myName);
+
+  peer = new Peer(undefined, { debug: 1 });
+  peer.on('open', ()=>{
+    hostConn = peer.connect(peerIdFromRoom(roomCode), { reliable:true });
+    hostConn.on('open', ()=>{
+      lobbyStatus.textContent = `Connected to room ${roomCode}. Waiting for seat...`;
+      hostConn.send({type:'joinRequest', name:myName});
+    });
+    hostConn.on('data', data=>handleIncomingData(data, hostConn));
+    hostConn.on('close', ()=>{ lobbyStatus.textContent='Disconnected from host.'; });
+    hostConn.on('error', e=>{ lobbyStatus.textContent='Connection error.'; console.error(e); });
+  });
+  peer.on('error', err=>{
+    lobbyStatus.textContent = 'Join error: ' + (err.type || err.message || 'unknown');
+  });
+}
+
+/* Lobby button wiring */
+hostRoomBtn.addEventListener('click', async()=>{
+  if(!(await requireGameAccess())) return;
+  const name = loginNameInput.value.trim().slice(0,18);
+  if(!name){ lobbyStatus.textContent='Enter your player name first.'; return; }
+  let code = normalizeRoomCode(lobbyRoomInput.value);
+  if(!code) code = generateRoomCode();
+  lobbyRoomInput.value = code;
+  hostRoom(code);
+});
+
+joinRoomBtn.addEventListener('click', async()=>{
+  if(!(await requireGameAccess())) return;
+  const name = loginNameInput.value.trim().slice(0,18);
+  if(!name){ lobbyStatus.textContent='Enter your player name first.'; return; }
+  const code = normalizeRoomCode(lobbyRoomInput.value);
+  if(!code){ lobbyStatus.textContent='Enter a room code to join.'; return; }
+  joinRoom(code);
+});
+
+playLocalBtn.addEventListener('click', async()=>{
+  if(!(await requireGameAccess())) return;
+  const name = loginNameInput.value.trim().slice(0,18);
+  if(!name){ lobbyStatus.textContent='Enter your player name first.'; return; }
+  localStorage.setItem(SAVED_NAME_KEY, name);
+  cleanupPeer();
+  isOnlineGame = false; isRoomHost = false; localSeat = 1; currentRoomCode='';
+  lobbySeats = [];
+  const maxP = parseInt(lobbyPlayerMode.value,10) || 2;
+  playerCountSelect.value = String(maxP);
+  $('pname1').value = name;
+  if(maxP === 1) $('pname2').value = 'AI';
+  else $('pname2').value = 'Player 2';
+  loginOverlay.classList.add('hidden');
+  initGame();
+});
+
+launchMatchBtn.addEventListener('click', ()=>{
+  if(!isRoomHost) return;
+  syncNamesFromRoster();
+  initGame({skipNetBroadcast:true});
+  broadcastNetMessage({type:'stateSync', state:exportFullGameState()});
+  broadcastNetMessage({type:'startMatch'});
+  loginOverlay.classList.add('hidden');
+});
+
+openLobbyBtn.addEventListener('click', ()=>{
+  loginOverlay.classList.remove('hidden');
+  renderLobbyRoster();
+  refreshPaymentPanel();
+});
+
+/* Top-toolbar buttons */
+$('newGameBtn').addEventListener('click', ()=>{
+  if(isOnlineGame && !isRoomHost){ statusBox.textContent='Only the host can start a new game.'; return; }
+  initGame();
+});
+playAgainBtn.addEventListener('click', ()=>{
+  winOverlay.style.display='none';
+  if(isOnlineGame && !isRoomHost){ statusBox.textContent='Waiting for host to restart.'; return; }
+  initGame();
+});
+playerCountSelect.addEventListener('change', ()=>{
+  if(isOnlineGame){ statusBox.textContent='Player count is set by the room host.'; return; }
+  updateRoomBadge();
+});
+aiDiffSelect.addEventListener('change', ()=>{ aiDifficulty = aiDiffSelect.value; });
+lobbyPlayerMode.addEventListener('change', ()=>{ renderLobbyRoster(); refreshPaymentPanel(); });
+
+/* Shot clock */
+let shotClockInterval = null;
+function startShotClock(){
+  clearInterval(shotClockInterval);
+  const limit = parseInt(timerSelect.value,10) || 0;
+  if(!limit || gameOver || enhanced.paused){ shotLeft=0; shotClockEl.textContent=''; return; }
+  shotLeft = limit;
+  shotClockEl.textContent = shotLeft + 's';
+  shotClockInterval = setInterval(()=>{
+    if(enhanced.paused || gameOver || shotInProgress){ return; }
+    shotLeft--;
+    shotClockEl.textContent = Math.max(0, shotLeft) + 's';
+    if(shotLeft <= 0){
+      clearInterval(shotClockInterval);
+      shotClockEl.textContent = '';
+      if(canLocalPhoneControl()){
+        registerFoul(currentPlayer, 'shot clock expired');
+      }
+    }
+  }, 1000);
+}
+timerSelect.addEventListener('change', startShotClock);
+
+/* ================= MAIN ANIMATION LOOP ================= */
+function stepPhysics(){
+  if(shotInProgress){
+    for(const b of balls) b.update(shotTracker);
+    resolveCollisions();
+    if(ballsStopped()){
+      shotInProgress = false;
+      const tracker = shotTracker;
+      shotTracker = null;
+      evaluateShot(tracker);
+      startShotClock();
+    }
+  } else {
+    for(const b of balls) if(b.pocketed && b.falling) b.update(null);
+  }
+}
+
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - previousFrame) / 1000);
+  previousFrame = now;
+
+  if(!enhanced.paused && !document.body.classList.contains('phone-portrait')){
+    enhanced.elapsed += dt;
+    const m = Math.floor(enhanced.elapsed / 60);
+    const s = Math.floor(enhanced.elapsed % 60);
+    matchInfo.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    stepPhysics();
+    tickAI(dt);
+  }
+
+  updateCueVisuals();
+  updateCameraTransition(dt);
+  updatePocketRings();
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+function handleResize(){
+  const w = container.clientWidth, h = container.clientHeight;
+  if(w <= 0 || h <= 0) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 200));
+if (window.ResizeObserver) {
+  new ResizeObserver(handleResize).observe(container);
+}
+
+/* Boot */
+buildPocketTray();
+drawTipPad();
+renderLobbyRoster();
+updateRoomBadge();
+syncUndoButton();
+setPaused(false);
+refreshPaymentPanel();
+initGame({skipNetBroadcast:true});
+handleResize();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
