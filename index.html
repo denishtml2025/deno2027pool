@@ -146,7 +146,7 @@ button.warn:hover:not(:disabled){background:#e67e22}
 <div id="loginOverlay">
   <div class="lobby-card">
     <h2>3D 8-Ball Pool — Player Login</h2>
-    <p>Enter your name to play. Host a room on one phone for up to 5 players and share the room code with friends on other phones, or play locally / vs AI.</p>
+    <p>Every player needs KSh 10 one-time game access. Host a room (KSh 10–unlimited stake) to generate a room code, or enter a code first to match the host's stake.</p>
 
     <label>Your Player Name
       <input id="loginNameInput" type="text" maxlength="18" placeholder="Enter your name (e.g. Alex)" autocomplete="nickname" />
@@ -155,7 +155,7 @@ button.warn:hover:not(:disabled){background:#e67e22}
     <div class="lobby-row">
       <label>Total Players (1–5)
         <select id="lobbyPlayerMode">
-          <option value="1">1 vs AI (FREE)</option>
+          <option value="1">1 vs AI (KSh 10 Access)</option>
           <option value="2" selected>2 Players (Multiplayer)</option>
           <option value="3">3 Players (Multiplayer)</option>
           <option value="4">4 Players (Multiplayer)</option>
@@ -163,14 +163,14 @@ button.warn:hover:not(:disabled){background:#e67e22}
         </select>
       </label>
       <label>Room Code
-        <input id="lobbyRoomInput" type="text" maxlength="12" placeholder="Generated after payment" style="text-transform:uppercase" />
+        <input id="lobbyRoomInput" type="text" maxlength="12" placeholder="Enter code or pay to host" style="text-transform:uppercase" />
       </label>
     </div>
 
     <div class="payment-panel" id="paymentPanel">
       <h3>DENIO TECHNOLOGIES</h3>
-      <strong id="paymentPriceLine">Multiplayer Stake: KSh 10 – Unlimited</strong>
-      <p id="paymentDesc">Choose or enter a stake from KSh 10 upwards, confirm M-Pesa payment to generate a room code, and verify before starting.</p>
+      <strong id="paymentPriceLine">One-Time Access: KSh 10 + Stake: KSh 10 – Unlimited</strong>
+      <p id="paymentDesc">Confirm KSh 10 access first. For multiplayer, host selects a stake (min KSh 10), and guests join the code first to pay the exact same stake.</p>
 
       <div id="mpStakeRow" class="lobby-row">
         <label>Preset
@@ -191,13 +191,13 @@ button.warn:hover:not(:disabled){background:#e67e22}
       <label id="phoneLabel">M-Pesa Phone Number
         <input id="accessPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXX" maxlength="13" autocomplete="tel" />
       </label>
-      <button id="accessPayBtn" type="button">PAY &amp; GENERATE ROOM CODE</button>
-      <div id="accessStatus" aria-live="polite">Multiplayer payment must be confirmed before hosting or starting.</div>
+      <button id="accessPayBtn" type="button">PAY ACCESS &amp; STAKE</button>
+      <div id="accessStatus" aria-live="polite">KSh 10 one-time access is required for every player.</div>
     </div>
 
     <div class="lobby-row">
       <button id="hostRoomBtn" type="button">Host Multi-Phone Room</button>
-      <button id="joinRoomBtn" type="button" class="secondary">Join Room</button>
+      <button id="joinRoomBtn" type="button" class="secondary">Join Room (Enter Code First)</button>
     </div>
 
     <button id="playLocalBtn" type="button" class="secondary">Play on This Device (Pass &amp; Play / AI)</button>
@@ -368,7 +368,8 @@ const playLocalBtn=$('playLocalBtn'),lobbyStatus=$('lobbyStatus'),lobbyRoster=$(
 const launchMatchBtn=$('launchMatchBtn'),openLobbyBtn=$('openLobbyBtn'),roomBadge=$('roomBadge');
 const paymentPanel=$('paymentPanel'),paymentPriceLine=$('paymentPriceLine'),paymentDesc=$('paymentDesc'),phoneLabel=$('phoneLabel');
 const mpStakeRow=$('mpStakeRow'),stakePreset=$('stakePreset'),stakeAmountInput=$('stakeAmountInput');
-const MAX_SEATS = 5;
+const MAX_SEATS = 5, ACCESS_FEE_KSH = 10, MIN_STAKE_KSH = 10;
+const API_BASE_URL = 'https://denio-pool-backend-1.onrender.com';
 
 /* Audio */
 let audioCtx=null,masterGain=null,audioVolume=.35;
@@ -415,7 +416,11 @@ let isOnlineGame=false,isRoomHost=false,localSeat=1,currentRoomCode='';
 let peer=null,hostConn=null;
 const peerConnections=new Map();
 let lobbySeats=[];
-let mpPaymentReceipt=null; // { phone, amount, code, verifiedAt }
+let accessReceipt=null;        // { phone, amount: 10, receiptId, verifiedAt }
+let hostStakeAmount=null;      // number >= 10
+let stakeReceipt=null;         // { phone, amount, code, receiptId, verifiedAt }
+const seatReceipts=new Map();    // seat -> { phone, accessReceiptId, stakeReceiptId }
+const verifiedSeats=new Map();   // seat -> { name, accessPaid, stakePaidAmount, paid }
 
 let isBreakShot=true,playerFouls={},openTable=true,safetyRequested=false,ballInHandBehindHeadString=false;
 let calledPocket=null,awaitingPocketCall=false,calledPocketRings=[],lastWinner=null;
@@ -748,95 +753,187 @@ function importFullGameState(state){totalPlayers=state.totalPlayers;currentPlaye
 $('saveBtn').addEventListener('click',()=>{localStorage.setItem('pool8_save_v1',JSON.stringify(exportFullGameState()));updateHUD('Game saved.');});
 $('loadBtn').addEventListener('click',()=>{const raw=localStorage.getItem('pool8_save_v1');if(!raw)return;importFullGameState(JSON.parse(raw));updateHUD('Game loaded.');});
 
-/* Multiplayer Payment Gate (KSh 10 - Unlimited) + Generated Room Code */
+/* Payments + Server Seat & Start Verification */
 function isMultiplayerMode(){return parseInt(lobbyPlayerMode.value,10)>=2;}
 function normalizeKenyanPhone(v){let p=String(v||'').replace(/[\s\-()]/g,'');if(p.startsWith('+254'))p=p.slice(1);else if(p.startsWith('0'))p='254'+p.slice(1);else if(/^[17]/.test(p))p='254'+p;return /^254[17]\d{8}$/.test(p)?p:null;}
+function normalizeRoomCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);}
 function generateRoomCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return 'P8-'+Array.from({length:6},()=>ch[Math.floor(Math.random()*ch.length)]).join('');}
-function getStakeAmount(){const n=Number(stakeAmountInput.value);return Number.isFinite(n)&&n>=10?n:null;}
-function resetPaymentGate(msg){mpPaymentReceipt=null;lobbyRoomInput.value='';launchMatchBtn.disabled=true;launchMatchBtn.style.display='none';if(msg)accessStatus.textContent=msg;}
+function getStakeAmount(){const n=Number(stakeAmountInput.value);return Number.isFinite(n)&&n>=MIN_STAKE_KSH?n:null;}
+function setAccessStatus(msg,ok=true){$('accessStatus').textContent=msg;$('accessStatus').style.color=ok?'#8fffd0':'#ff6b6b';}
 
+async function apiFetch(path,options){
+  const url=API_BASE_URL.replace(/\/+$/,'')+path;
+  const res=await fetch(url,options);
+  let data={};try{data=await res.json();}catch(e){}
+  if(!res.ok)throw new Error(data.error||data.message||('Server error '+res.status));
+  return data;
+}
+async function waitForPayment(paymentToken){
+  for(let i=0;i<60;i++){
+    await new Promise(r=>setTimeout(r,3000));
+    const res=await apiFetch(`/api/payments/${encodeURIComponent(paymentToken)}`);
+    const st=String(res.status||'').toUpperCase();
+    if(st==='SUCCESS'||st==='COMPLETED'||st==='PAID')return res.receiptId||paymentToken;
+    if(st==='FAILED'||st==='CANCELLED'||st==='CANCELED')throw new Error('Payment was cancelled or failed.');
+    setAccessStatus(`Waiting for M-Pesa confirmation... (${i*3}s)`,true);
+  }
+  throw new Error('Payment confirmation timed out.');
+}
+async function ensureOneTimeAccess(phone){
+  if(accessReceipt&&accessReceipt.phone===phone&&accessReceipt.amount===ACCESS_FEE_KSH)return accessReceipt;
+  const st=await apiFetch(`/api/access/status?phone=${encodeURIComponent(phone)}`);
+  if(st.hasAccess||st.access||st.allowed){
+    accessReceipt={phone,amount:ACCESS_FEE_KSH,receiptId:st.receiptId||null,verifiedAt:Date.now()};
+    return accessReceipt;
+  }
+  const pay=await apiFetch('/api/access/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,amount:ACCESS_FEE_KSH,purpose:'ONE_TIME_ACCESS'})});
+  const token=pay.paymentToken||pay.token||pay.checkoutRequestId||pay.id;
+  if(!token)throw new Error('Missing payment token for KSh 10 access.');
+  const receiptId=await waitForPayment(token);
+  accessReceipt={phone,amount:ACCESS_FEE_KSH,receiptId,verifiedAt:Date.now()};
+  return accessReceipt;
+}
+async function verifySeatOnServer({roomCode,seat,phone,stakeReceiptId}){
+  return apiFetch(`/api/rooms/${encodeURIComponent(normalizeRoomCode(roomCode))}/verify-seat`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({seat:Number(seat),phone,stakeReceiptId:stakeReceiptId||null})
+  });
+}
+async function verifyStartCheckOnServer({roomCode,mode,hostPhone}){
+  const clean=normalizeRoomCode(roomCode)||'SOLO';
+  return apiFetch(`/api/rooms/${encodeURIComponent(clean)}/start-check`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode,hostPhone})
+  });
+}
+
+function resetPaymentGate(msg){
+  stakeReceipt=null;
+  if(isRoomHost){hostStakeAmount=null;lobbyRoomInput.value='';}
+  launchMatchBtn.disabled=true;
+  if(msg)setAccessStatus(msg,false);
+}
 function syncPaymentUI(){
   const mp=isMultiplayerMode();
   mpStakeRow.style.display=mp?'flex':'none';
-  phoneLabel.style.display=mp?'flex':'none';
-  accessPayBtn.style.display=mp?'inline-block':'none';
-  if(!mp){
-    paymentPanel.classList.add('free-mode');
-    paymentPriceLine.textContent='1 vs AI Practice Mode: FREE';
-    paymentDesc.textContent='No payment required for solo practice against the AI.';
-    accessStatus.textContent='Free solo mode ready.';
-    launchMatchBtn.disabled=false;
-    return;
-  }
-  paymentPanel.classList.remove('free-mode');
-  paymentPriceLine.textContent='Multiplayer Stake: KSh 10 – Unlimited';
-  paymentDesc.textContent='Select or enter an amount (min KSh 10) and confirm payment to generate a room code.';
-  const amt=getStakeAmount();
-  if(mpPaymentReceipt&&amt!==mpPaymentReceipt.amount){
-    resetPaymentGate('Stake changed — confirm payment again to generate a new room code.');
-  }else if(!mpPaymentReceipt){
-    accessStatus.textContent='Payment not confirmed yet.';
-    launchMatchBtn.disabled=true;
+  paymentPanel.classList.toggle('free-mode',!mp);
+  paymentPriceLine.textContent=mp?'One-Time Access: KSh 10 + Stake: KSh 10 – Unlimited':'1 vs AI — One-Time Access: KSh 10';
+  paymentDesc.textContent=mp?'Confirm KSh 10 access + host stake (min KSh 10) to generate a room code. Guests enter the code first to pay the same stake.':'Every player must pay the KSh 10 one-time access fee before starting.';
+  if(isRoomHost&&hostStakeAmount!==null&&getStakeAmount()!==hostStakeAmount){
+    resetPaymentGate('Stake changed — pay the new amount to generate a fresh room code.');
   }
 }
-
 stakePreset.addEventListener('change',()=>{if(stakePreset.value!=='custom')stakeAmountInput.value=stakePreset.value;syncPaymentUI();});
 stakeAmountInput.addEventListener('input',syncPaymentUI);
-lobbyPlayerMode.addEventListener('change',()=>{resetPaymentGate('Mode changed — confirm payment to generate a room code.');syncPaymentUI();renderLobbyRoster();});
+lobbyPlayerMode.addEventListener('change',()=>{resetPaymentGate('Mode changed — confirm payment before starting.');syncPaymentUI();renderLobbyRoster();});
 syncPaymentUI();
 
 $('accessPayBtn').addEventListener('click',async()=>{
   const phone=normalizeKenyanPhone($('accessPhone').value);
-  const amount=getStakeAmount();
-  if(!phone){accessStatus.textContent='Enter a valid Kenyan M-Pesa number (e.g. 07XXXXXXXX).';return;}
-  if(!amount){accessStatus.textContent='Minimum multiplayer payment is KSh 10.';return;}
+  if(!phone)return setAccessStatus('Enter a valid Kenyan M-Pesa number (e.g. 07XXXXXXXX).',false);
   $('accessPayBtn').disabled=true;
-  accessStatus.textContent=`Confirming KSh ${amount} payment...`;
-  await new Promise(r=>setTimeout(r,650));
-  const code=generateRoomCode();
-  mpPaymentReceipt={phone,amount,code,verifiedAt:Date.now()};
-  currentRoomCode=code;
-  lobbyRoomInput.value=code;
-  accessStatus.textContent=`Payment confirmed (KSh ${amount}). Room code: ${code}`;
-  launchMatchBtn.style.display='block';
-  launchMatchBtn.disabled=false;
-  $('accessPayBtn').disabled=false;
+  try{
+    setAccessStatus('Checking / requesting KSh 10 one-time access...',true);
+    const acc=await ensureOneTimeAccess(phone);
+    if(!isMultiplayerMode()){
+      setAccessStatus('KSh 10 one-time access confirmed.',true);
+      launchMatchBtn.style.display='block';launchMatchBtn.disabled=false;
+      return;
+    }
+    const stake=isRoomHost?getStakeAmount():Number(hostStakeAmount||getStakeAmount());
+    if(!stake||stake<MIN_STAKE_KSH)throw new Error('Stake must be at least KSh 10.');
+    const code=isRoomHost?(normalizeRoomCode(lobbyRoomInput.value)||generateRoomCode()):normalizeRoomCode(lobbyRoomInput.value);
+    if(!code)throw new Error('Enter the host room code first.');
+    setAccessStatus(`Requesting KSh ${stake} stake payment...`,true);
+    const pay=await apiFetch('/api/multiplayer/stake/pay',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({phone,amount:stake,roomCode:code,role:isRoomHost?'HOST':'GUEST'})
+    });
+    const token=pay.paymentToken||pay.token||pay.checkoutRequestId||pay.id;
+    const receiptId=token?await waitForPayment(token):(pay.receiptId||null);
+    stakeReceipt={phone,amount:stake,code,receiptId,verifiedAt:Date.now()};
+    seatReceipts.set(localSeat,{phone,accessReceiptId:acc.receiptId||null,stakeReceiptId:receiptId});
+    if(isRoomHost){
+      hostStakeAmount=stake;currentRoomCode=code;lobbyRoomInput.value=code;
+      verifiedSeats.set(1,{name:loginNameInput.value.trim()||'Host',accessPaid:true,stakePaidAmount:stake,paid:true});
+      broadcastLobbyRoster();
+      launchMatchBtn.style.display='block';launchMatchBtn.disabled=false;
+      setAccessStatus(`Access + KSh ${stake} stake paid. Share code: ${code}`,true);
+    }else{
+      hostConn?.send({type:'stakePaid',seat:localSeat,phone,stakeReceiptId:receiptId});
+      setAccessStatus(`Access + matching KSh ${stake} stake sent to host for verification.`,true);
+    }
+  }catch(err){setAccessStatus(err.message||'Payment failed.',false);}
+  finally{$('accessPayBtn').disabled=false;}
 });
-
-function requireConfirmedMultiplayerPayment(){
-  if(!isMultiplayerMode())return true;
-  const phone=normalizeKenyanPhone($('accessPhone').value);
-  const amount=getStakeAmount();
-  const code=lobbyRoomInput.value.trim().toUpperCase();
-  if(!mpPaymentReceipt||!phone||mpPaymentReceipt.phone!==phone||mpPaymentReceipt.amount!==amount||mpPaymentReceipt.code!==code){
-    accessStatus.textContent='Confirm payment for your selected amount first before hosting or starting.';
-    launchMatchBtn.disabled=true;
-    return false;
-  }
-  return true;
-}
 
 function broadcastNetMessage(msg){
   if(!isOnlineGame)return;
   if(isRoomHost)peerConnections.forEach(c=>c.open&&c.send(msg));
   else if(hostConn?.open)hostConn.send(msg);
 }
-function renderLobbyRoster(){
-  lobbyRoster.innerHTML=lobbySeats.length?lobbySeats.map((s,i)=>`<div class="lobby-slot"><span>Seat ${i+1}: <strong>${s.name}</strong></span><span class="tag">${i===0?'HOST':'CONNECTED'}</span></div>`).join(''):'Seats 1–5 will appear here once hosting or joining a room.';
+function broadcastLobbyRoster(){
+  if(!isRoomHost)return;
+  const roster=lobbySeats.map(s=>{
+    const v=verifiedSeats.get(s.seat)||{accessPaid:false,stakePaidAmount:0,paid:false};
+    return{seat:s.seat,name:s.name,accessPaid:v.accessPaid,stakePaidAmount:v.stakePaidAmount,paid:v.paid};
+  });
+  broadcastNetMessage({type:'rosterUpdate',roomCode:currentRoomCode,stakeAmount:hostStakeAmount,seats:roster});
+  renderLobbyRoster(roster);
 }
-function handleNetMessage(msg,senderConn=null){
+function renderLobbyRoster(roster=null){
+  const list=roster||lobbySeats.map(s=>{
+    const v=verifiedSeats.get(s.seat)||{accessPaid:false,stakePaidAmount:0,paid:false};
+    return{seat:s.seat,name:s.name,accessPaid:v.accessPaid,stakePaidAmount:v.stakePaidAmount,paid:v.paid};
+  });
+  lobbyRoster.innerHTML=list.length?list.map(s=>`<div class="lobby-slot"><span>Seat ${s.seat}: <strong>${s.name}</strong></span><span class="tag">${s.paid?`PAID KSh ${s.stakePaidAmount}`:'PENDING'}</span></div>`).join(''):'Seats 1–5 will appear here once hosting or joining a room.';
+}
+
+async function handleNetMessage(msg,senderConn=null){
   if(!msg?.type)return;
   if(msg.type==='joinRequest'&&isRoomHost){
-    const maxSeats=parseInt(lobbyPlayerMode.value,10);
-    if(lobbySeats.length>=maxSeats){senderConn?.send({type:'roomFull'});return;}
-    const seat=lobbySeats.length+1;peerConnections.set(seat,senderConn);
-    lobbySeats.push({seat,name:msg.name||`Player ${seat}`});renderLobbyRoster();
-    senderConn?.send({type:'joinAccepted',seat,seats:lobbySeats,maxSeats});
-    broadcastNetMessage({type:'rosterUpdate',seats:lobbySeats});
-    if(requireConfirmedMultiplayerPayment())launchMatchBtn.style.display='block';
-  }else if(msg.type==='joinAccepted'){localSeat=msg.seat;lobbySeats=msg.seats;renderLobbyRoster();lobbyStatus.textContent=`Joined ${currentRoomCode} as Seat ${localSeat}.`;}
-  else if(msg.type==='rosterUpdate'){lobbySeats=msg.seats;renderLobbyRoster();}
-  else if(msg.type==='startMatch'){lobbySeats.forEach((s,i)=>{if($('pname'+(i+1)))$('pname'+(i+1)).value=s.name;});playerCountSelect.value=String(lobbySeats.length);loginOverlay.classList.add('hidden');importFullGameState(msg.state);}
+    const maxSeats=parseInt(lobbyPlayerMode.value,10)||2;
+    const freeSeat=[2,3,4,5].slice(0,maxSeats-1).find(s=>!lobbySeats.some(x=>x.seat===s));
+    if(!freeSeat){senderConn?.send({type:'roomFull'});return;}
+    const name=(msg.name||`Player ${freeSeat}`).trim().slice(0,18);
+    const phone=normalizeKenyanPhone(msg.phone);
+    lobbySeats.push({seat:freeSeat,name,peerId:senderConn.peer});
+    peerConnections.set(freeSeat,senderConn);
+    seatReceipts.set(freeSeat,{phone,accessReceiptId:null,stakeReceiptId:msg.stakeReceiptId||null});
+    verifiedSeats.set(freeSeat,{name,accessPaid:false,stakePaidAmount:0,paid:false});
+    senderConn.send({type:'assignedSeat',seat:freeSeat,roomCode:currentRoomCode,requiredStake:hostStakeAmount,accessFee:ACCESS_FEE_KSH});
+    if(phone&&msg.stakeReceiptId){
+      try{
+        const check=await verifySeatOnServer({roomCode:currentRoomCode,seat:freeSeat,phone,stakeReceiptId:msg.stakeReceiptId});
+        verifiedSeats.set(freeSeat,{name,accessPaid:Boolean(check.accessPaid),stakePaidAmount:Number(check.stakePaidAmount)||0,paid:Boolean(check.ok)});
+      }catch(e){lobbyStatus.textContent=`Seat ${freeSeat}: ${e.message}`;}
+    }
+    broadcastLobbyRoster();
+  }else if(msg.type==='stakePaid'&&isRoomHost){
+    const seat=Number(msg.seat),prev=seatReceipts.get(seat)||{};
+    const phone=normalizeKenyanPhone(msg.phone)||prev.phone;
+    const stakeReceiptId=msg.stakeReceiptId||prev.stakeReceiptId;
+    seatReceipts.set(seat,{...prev,phone,stakeReceiptId});
+    const name=lobbySeats.find(x=>x.seat===seat)?.name||`Player ${seat}`;
+    try{
+      const check=await verifySeatOnServer({roomCode:currentRoomCode,seat,phone,stakeReceiptId});
+      verifiedSeats.set(seat,{name,accessPaid:Boolean(check.accessPaid),stakePaidAmount:Number(check.stakePaidAmount)||0,paid:Boolean(check.ok)});
+      lobbyStatus.textContent=`Seat ${seat} (${name}) verified for KSh ${check.stakePaidAmount}.`;
+    }catch(e){
+      verifiedSeats.set(seat,{name,accessPaid:false,stakePaidAmount:0,paid:false});
+      lobbyStatus.textContent=`Seat ${seat} verification failed: ${e.message}`;
+    }
+    broadcastLobbyRoster();
+  }else if(msg.type==='assignedSeat'){
+    localSeat=msg.seat;currentRoomCode=msg.roomCode;hostStakeAmount=Number(msg.requiredStake)||null;
+    if(hostStakeAmount){stakeAmountInput.value=String(hostStakeAmount);stakeAmountInput.readOnly=true;}
+    lobbyStatus.textContent=`Joined ${currentRoomCode} as Seat ${localSeat}. Pay KSh 10 access + KSh ${hostStakeAmount} stake.`;
+  }else if(msg.type==='rosterUpdate'){
+    currentRoomCode=msg.roomCode||currentRoomCode;
+    if(msg.stakeAmount){hostStakeAmount=Number(msg.stakeAmount);stakeAmountInput.value=String(hostStakeAmount);stakeAmountInput.readOnly=true;}
+    renderLobbyRoster(msg.seats||[]);
+  }else if(msg.type==='roomFull'){lobbyStatus.textContent='Room is full.';}
+  else if(msg.type==='startMatch'){msg.seats?.forEach((s,i)=>{if($('pname'+(i+1)))$('pname'+(i+1)).value=s.name;});playerCountSelect.value=String(msg.seats?.length||2);loginOverlay.classList.add('hidden');importFullGameState(msg.state);}
   else if(msg.type==='stateSync')importFullGameState(msg.state);
   else if(msg.type==='requestShot'&&isRoomHost){executeShotPhysics(msg.shot);broadcastNetMessage({type:'executeShot',shot:msg.shot});}
   else if(msg.type==='executeShot')executeShotPhysics(msg.shot);
@@ -845,35 +942,83 @@ function handleNetMessage(msg,senderConn=null){
   else if(msg.type==='safetyDeclared'){safetyRequested=true;updateHUD(playerName(msg.player)+' declared SAFETY');if(isRoomHost)broadcastNetMessage(msg);}
 }
 
-hostRoomBtn.addEventListener('click',()=>{
-  if(!requireConfirmedMultiplayerPayment())return;
+hostRoomBtn.addEventListener('click',async()=>{
+  const phone=normalizeKenyanPhone($('accessPhone').value);
+  const stake=getStakeAmount();
+  if(!phone)return setAccessStatus('Enter your M-Pesa phone number first.',false);
+  if(!stake)return setAccessStatus('Host stake must be at least KSh 10.',false);
+  if(!stakeReceipt||stakeReceipt.phone!==phone||stakeReceipt.amount!==stake){
+    return setAccessStatus('Confirm KSh 10 access + stake payment first to generate a room code.',false);
+  }
   const name=loginNameInput.value.trim()||'Player 1';
-  const code=mpPaymentReceipt.code;
-  currentRoomCode=code;isOnlineGame=isRoomHost=true;localSeat=1;lobbySeats=[{seat:1,name}];renderLobbyRoster();
+  const code=stakeReceipt.code;
+  currentRoomCode=code;hostStakeAmount=stake;isOnlineGame=isRoomHost=true;localSeat=1;
+  lobbySeats=[{seat:1,name,peerId:null}];
+  verifiedSeats.set(1,{name,accessPaid:true,stakePaidAmount:stake,paid:true});
+  renderLobbyRoster();
   peer?.destroy();peer=new Peer('POOL8-'+code);
-  peer.on('open',()=>{lobbyStatus.textContent=`Room ${code} live (Stake: KSh ${mpPaymentReceipt.amount}).`;launchMatchBtn.style.display='block';launchMatchBtn.disabled=false;});
+  peer.on('open',()=>{lobbyStatus.textContent=`Room ${code} live (Stake: KSh ${stake}).`;launchMatchBtn.style.display='block';launchMatchBtn.disabled=false;});
   peer.on('connection',conn=>conn.on('data',d=>handleNetMessage(d,conn)));
 });
+
 joinRoomBtn.addEventListener('click',()=>{
-  const name=loginNameInput.value.trim()||'Guest',code=lobbyRoomInput.value.trim().toUpperCase();
-  if(!code){lobbyStatus.textContent='Enter a room code to join.';return;}
+  const name=loginNameInput.value.trim()||'Guest';
+  const code=normalizeRoomCode(lobbyRoomInput.value);
+  if(!code){lobbyStatus.textContent='Enter the room code first to join.';return;}
+  const phone=normalizeKenyanPhone($('accessPhone').value);
   currentRoomCode=code;isOnlineGame=true;isRoomHost=false;
   peer?.destroy();peer=new Peer();
-  peer.on('open',()=>{hostConn=peer.connect('POOL8-'+code);hostConn.on('open',()=>hostConn.send({type:'joinRequest',name}));hostConn.on('data',d=>handleNetMessage(d));});
+  peer.on('open',()=>{
+    hostConn=peer.connect('POOL8-'+code,{reliable:true});
+    hostConn.on('open',()=>hostConn.send({type:'joinRequest',name,phone,stakeReceiptId:stakeReceipt?.receiptId||null}));
+    hostConn.on('data',d=>handleNetMessage(d));
+  });
 });
-launchMatchBtn.addEventListener('click',()=>{
-  if(!isRoomHost||!requireConfirmedMultiplayerPayment())return;
-  lobbySeats.forEach((s,i)=>{if($('pname'+(i+1)))$('pname'+(i+1)).value=s.name;});
-  playerCountSelect.value=String(Math.max(2,lobbySeats.length));
-  loginOverlay.classList.add('hidden');initGame({skipNetBroadcast:true});
-  broadcastNetMessage({type:'startMatch',state:exportFullGameState()});
+
+launchMatchBtn.addEventListener('click',async()=>{
+  const hostPhone=normalizeKenyanPhone($('accessPhone').value);
+  if(!hostPhone)return setAccessStatus('Enter your M-Pesa number to verify KSh 10 access.',false);
+  const mp=isMultiplayerMode();
+  if(mp&&!isRoomHost)return setAccessStatus('Only the host can start a multiplayer match.',false);
+  launchMatchBtn.disabled=true;
+  try{
+    if(mp){
+      const hostRec=seatReceipts.get(1)||{phone:hostPhone,stakeReceiptId:stakeReceipt?.receiptId||null};
+      const hostCheck=await verifySeatOnServer({roomCode:currentRoomCode,seat:1,phone:hostPhone,stakeReceiptId:hostRec.stakeReceiptId});
+      verifiedSeats.set(1,{name:loginNameInput.value.trim()||'Host',accessPaid:Boolean(hostCheck.accessPaid),stakePaidAmount:Number(hostCheck.stakePaidAmount)||0,paid:Boolean(hostCheck.ok)});
+      broadcastLobbyRoster();
+    }
+    const startCheck=await verifyStartCheckOnServer({roomCode:mp?currentRoomCode:'SOLO',mode:mp?'multiplayer':'ai',hostPhone});
+    if(!startCheck.ok)throw new Error(startCheck.error||'Start verification failed.');
+    if(mp){
+      lobbySeats.forEach((s,i)=>{if($('pname'+(i+1)))$('pname'+(i+1)).value=s.name;});
+      playerCountSelect.value=String(Math.max(2,lobbySeats.length));
+      loginOverlay.classList.add('hidden');
+      initGame({skipNetBroadcast:true});
+      const roster=lobbySeats.map(s=>({seat:s.seat,name:s.name}));
+      broadcastNetMessage({type:'startMatch',seats:roster,state:exportFullGameState()});
+    }else{
+      isOnlineGame=isRoomHost=false;localSeat=1;
+      const name=loginNameInput.value.trim();if(name)$('pname1').value=name;
+      playerCountSelect.value='1';loginOverlay.classList.add('hidden');initGame();
+    }
+  }catch(err){setAccessStatus(err.message||'Could not verify match start.',false);}
+  finally{launchMatchBtn.disabled=false;}
 });
-playLocalBtn.addEventListener('click',()=>{
-  if(isMultiplayerMode()&&!requireConfirmedMultiplayerPayment())return;
-  isOnlineGame=isRoomHost=false;localSeat=1;
-  const name=loginNameInput.value.trim();if(name)$('pname1').value=name;
-  playerCountSelect.value=lobbyPlayerMode.value;loginOverlay.classList.add('hidden');initGame();
+
+playLocalBtn.addEventListener('click',async()=>{
+  const phone=normalizeKenyanPhone($('accessPhone').value);
+  if(!phone)return setAccessStatus('Enter your M-Pesa number to confirm the KSh 10 one-time access fee.',false);
+  try{
+    setAccessStatus('Verifying KSh 10 one-time access...',true);
+    await ensureOneTimeAccess(phone);
+    if(isMultiplayerMode())return setAccessStatus('Use Host or Join Room for multiplayer stake matching.',false);
+    isOnlineGame=isRoomHost=false;localSeat=1;
+    const name=loginNameInput.value.trim();if(name)$('pname1').value=name;
+    playerCountSelect.value='1';loginOverlay.classList.add('hidden');initGame();
+  }catch(err){setAccessStatus(err.message||'Access check failed.',false);}
 });
+
 openLobbyBtn.addEventListener('click',()=>{loginOverlay.classList.remove('hidden');syncPaymentUI();});
 
 /* Toolbar & Loop */
